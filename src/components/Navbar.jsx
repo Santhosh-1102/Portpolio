@@ -1,0 +1,238 @@
+import { useEffect, useState } from 'react'
+import { motion, useScroll, useSpring } from 'framer-motion'
+import { Menu, X, ArrowUpRight, Command, Moon, Sun } from 'lucide-react'
+import { PROFILE } from '../data/portfolioData'
+import { GlassSurface } from '../glass'
+import SoundManager from './SoundManager'
+import { sounds } from '../lib/audio'
+
+const NAV_ITEMS = [
+  { id: 'materials', label: 'Glass Lab' },
+  { id: 'about', label: 'About' },
+  { id: 'architecture', label: 'Architecture' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'contact', label: 'Contact' },
+]
+
+export default function Navbar({
+  activeSection,
+  onOpenPalette,
+  theme,
+  onToggleTheme,
+}) {
+  const [scrolled, setScrolled] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    restDelta: 0.001,
+  })
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const handleNavClick = (id) => {
+    sounds.click()
+    setMobileOpen(false)
+    const el = document.getElementById(id)
+    if (!el) return
+    if (window.__lenis) {
+      window.__lenis.scrollTo(el, { duration: 1.2 })
+    } else {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
+
+  return (
+    <header className="fixed top-0 inset-x-0 z-40 pointer-events-none">
+      {/* Top Platinum Glass Scroll Progress Bar */}
+      <div className="h-[2.5px] w-full bg-t-chip overflow-hidden">
+        <motion.div
+          className="h-full origin-left bg-gradient-to-r from-zinc-400 via-white to-zinc-300"
+          style={{ scaleX }}
+        />
+      </div>
+
+      <div className="px-4 sm:px-6 pt-3">
+        <GlassSurface
+          material={scrolled ? 'liquid' : 'crystal'}
+          interactive={scrolled}
+          className={`mx-auto max-w-6xl pointer-events-auto transition-all duration-300 rounded-2xl ${
+            scrolled
+              ? 'px-4 sm:px-6 py-3'
+              : 'px-3 sm:px-5 py-2.5'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-3">
+            {/* Logo */}
+            <a
+              href="#hero"
+              onClick={(e) => {
+                e.preventDefault()
+                sounds.click()
+                if (window.__lenis) {
+                  window.__lenis.scrollTo(0, { duration: 1.2 })
+                } else {
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                }
+              }}
+              className="group flex items-center gap-2.5 focus:outline-none"
+            >
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-t-primary border border-t-subtle text-sm font-bold text-t-page shadow-lg transition-all duration-300 group-hover:scale-105">
+                {PROFILE.initials}
+              </span>
+              <span className="font-display text-base sm:text-lg font-semibold tracking-tight text-t-primary transition-colors">
+                {PROFILE.name}
+              </span>
+            </a>
+
+            {/* Desktop Navigation */}
+            <nav
+              aria-label="Primary"
+              className="hidden lg:flex items-center gap-1 rounded-full bg-t-chip p-1 border border-t-subtle"
+            >
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id
+                return (
+                  <button
+                    key={item.id}
+                    onMouseEnter={() => sounds.hover()}
+                    onClick={() => handleNavClick(item.id)}
+                    className={`relative px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full transition-colors duration-200 cursor-pointer ${
+                      isActive ? 'text-t-page' : 'text-t-secondary hover:text-t-primary'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="activeNavPill"
+                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                        className="absolute inset-0 rounded-full bg-t-primary shadow-md"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                  </button>
+                )
+              })}
+            </nav>
+
+            {/* Desktop Controls */}
+            <div className="hidden lg:flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.click()
+                  onToggleTheme()
+                }}
+                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                className="inline-flex items-center justify-center rounded-xl bg-t-chip border border-t-subtle p-2 text-t-secondary hover:text-t-primary hover:border-t-strong transition-all duration-200 cursor-pointer"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="w-4 h-4 text-zinc-200" />
+                ) : (
+                  <Moon className="w-4 h-4 text-zinc-800" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.click()
+                  onOpenPalette()
+                }}
+                title="Open Command Palette (Ctrl+K)"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-t-chip border border-t-subtle px-2.5 py-2 text-xs font-mono text-t-secondary hover:text-t-primary hover:border-t-strong transition-all cursor-pointer"
+              >
+                <Command className="w-3.5 h-3.5" />
+                <span>Ctrl+K</span>
+              </button>
+
+              <SoundManager />
+
+              <button
+                onClick={() => handleNavClick('contact')}
+                className="btn-shine group inline-flex items-center gap-1 rounded-xl bg-t-primary text-t-page px-3.5 py-2 text-sm font-semibold shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer"
+              >
+                <span>Let&apos;s Talk</span>
+                <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </button>
+            </div>
+
+            {/* Mobile Controls */}
+            <div className="flex lg:hidden items-center gap-1.5">
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                className="p-2 rounded-xl bg-t-chip border border-t-subtle text-t-secondary cursor-pointer"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="w-4 h-4 text-zinc-200" />
+                ) : (
+                  <Moon className="w-4 h-4 text-zinc-800" />
+                )}
+              </button>
+              <SoundManager />
+              <button
+                type="button"
+                aria-label="Toggle navigation menu"
+                aria-expanded={mobileOpen}
+                onClick={() => setMobileOpen((prev) => !prev)}
+                className="inline-flex items-center justify-center rounded-xl p-2 text-t-primary hover:bg-t-chip transition-colors cursor-pointer"
+              >
+                {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Drawer */}
+          {mobileOpen && (
+            <div className="lg:hidden mt-3 pt-3 border-t border-t-subtle flex flex-col gap-1.5 bg-t-surface rounded-2xl p-3 shadow-lg">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleNavClick(item.id)}
+                    className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-t-primary text-t-page font-semibold'
+                        : 'text-t-secondary hover:bg-t-chip hover:text-t-primary'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                )
+              })}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false)
+                  onOpenPalette()
+                }}
+                className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-mono text-t-primary hover:bg-t-chip cursor-pointer flex items-center gap-2"
+              >
+                <Command className="w-4 h-4" />
+                <span>Command Palette (Ctrl+K)</span>
+              </button>
+              <button
+                onClick={() => handleNavClick('contact')}
+                className="mt-1 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-t-primary text-t-page px-4 py-2.5 text-sm font-semibold cursor-pointer"
+              >
+                <span>Let&apos;s Talk</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </GlassSurface>
+      </div>
+    </header>
+  )
+}
