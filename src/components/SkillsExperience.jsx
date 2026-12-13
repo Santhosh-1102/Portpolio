@@ -45,7 +45,7 @@ export default function SkillsExperience() {
       <div className="mx-auto max-w-6xl">
         <Reveal direction="left">
           <div className="max-w-2xl mb-14">
-            <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-t-muted font-semibold mb-3">
+            <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-t-ice font-semibold mb-3">
               04 · Skills &amp; Experience
             </span>
             <h2 className="font-display text-3xl sm:text-5xl font-bold text-t-primary tracking-tight">
@@ -60,11 +60,11 @@ export default function SkillsExperience() {
         <div className="grid lg:grid-cols-12 gap-10 items-start">
           {/* Left Sticky Interactive Skills Panel */}
           <Reveal className="lg:col-span-5 lg:sticky lg:top-24 min-w-0" direction="left">
-            <TiltCard maxTilt={4} glowColor="rgba(255, 255, 255, 0.16)" className="rounded-3xl">
-              <GlassSurface material="liquid" borderBeam sweep className="rounded-3xl p-5 sm:p-6 space-y-5">
+            <TiltCard maxTilt={4} glowColor="rgba(99, 216, 232, 0.14)" className="rounded-3xl">
+              <GlassSurface material="smoked" borderBeam className="rounded-3xl p-5 sm:p-6 space-y-5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-t-chip border border-t-subtle text-t-primary">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-t-chip border border-t-subtle text-t-ice">
                       <Cpu className="w-4 h-4" />
                     </span>
                     <div className="min-w-0">
@@ -102,7 +102,7 @@ export default function SkillsExperience() {
                     <defs>
                       <linearGradient id="constellationBeam" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.55" />
-                        <stop offset="100%" stopColor="#383e4e" stopOpacity="0.9" />
+                        <stop offset="100%" stopColor="#63D8E8" stopOpacity="0.9" />
                       </linearGradient>
                     </defs>
                     <line
@@ -116,12 +116,12 @@ export default function SkillsExperience() {
                     />
                   </svg>
 
-                  <div className="pointer-events-none absolute h-48 w-48 sm:h-52 sm:w-52 rounded-full border border-zinc-400/30 animate-orbit" />
-                  <div className="pointer-events-none absolute h-36 w-36 sm:h-40 sm:w-40 rounded-full border border-dashed border-zinc-500/35 animate-orbit-reverse" />
+                  <div className="pointer-events-none absolute h-48 w-48 sm:h-52 sm:w-52 rounded-full border border-white/10 animate-orbit" />
+                  <div className="pointer-events-none absolute h-36 w-36 sm:h-40 sm:w-40 rounded-full border border-dashed border-white/15 animate-orbit-reverse" />
 
                   <div className="relative z-10 flex h-20 w-20 flex-col items-center justify-center rounded-full bg-t-primary p-[1.5px] shadow-md">
                     <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-t-surface">
-                      <Layers className="w-4 h-4 text-t-primary mb-0.5" />
+                      <Layers className="w-4 h-4 text-t-ice mb-0.5" />
                       <span className="font-mono text-[10px] font-bold tracking-wider text-t-primary">
                         {currentSkillGroup.coreLabel}
                       </span>
@@ -145,7 +145,7 @@ export default function SkillsExperience() {
                         className={`absolute z-20 px-2.5 py-1.5 rounded-xl font-mono text-[11px] font-semibold transition-all duration-300 cursor-pointer whitespace-nowrap ${
                           isSelected
                             ? 'bg-t-primary text-t-page scale-105 shadow-md'
-                            : 'glass-panel text-t-primary border-t-subtle hover:border-t-strong hover:scale-105'
+                            : 'bg-t-surface border border-t-subtle text-t-primary hover:border-t-strong hover:scale-105'
                         }`}
                       >
                         {shortName}
@@ -176,7 +176,7 @@ export default function SkillsExperience() {
                         key={proj}
                         className="inline-flex items-center gap-1 rounded-md bg-t-input border border-t-subtle px-2 py-0.5 font-mono text-[10px] text-t-primary font-semibold"
                       >
-                        <Sparkles className="w-2.5 h-2.5" />
+                        <Sparkles className="w-2.5 h-2.5 text-t-ice" />
                         {proj}
                       </span>
                     ))}
@@ -203,9 +203,9 @@ export default function SkillsExperience() {
             </TiltCard>
           </Reveal>
 
-          {/* Right: Experience & Education Timeline */}
+          {/* Right: Clean Dark Editorial Experience & Education Timeline */}
           <div className="lg:col-span-7 min-w-0 relative pl-6 sm:pl-8 space-y-5">
-            <div className="absolute left-2 sm:left-3 top-2 bottom-2 w-0.5 bg-gradient-to-b from-t-primary via-t-muted to-transparent rounded-full overflow-hidden">
+            <div className="absolute left-2 sm:left-3 top-2 bottom-2 w-0.5 bg-gradient-to-b from-t-ice via-t-muted to-transparent rounded-full overflow-hidden">
               <div className="animate-timeline-pulse absolute left-0 right-0 h-20 bg-gradient-to-b from-transparent via-white to-transparent" />
             </div>
 
@@ -228,14 +228,13 @@ export default function SkillsExperience() {
                       }`}
                     />
 
-                    <GlassSurface
-                      material={isExpanded ? 'frosted' : 'satin'}
+                    <div
                       onClick={() => setExpandedIndex(isExpanded ? -1 : idx)}
-                      className="rounded-2xl p-5 sm:p-6 transition-transform duration-300 cursor-pointer hover:-translate-y-0.5"
+                      className="editorial-card rounded-2xl p-5 sm:p-6 transition-transform duration-300 cursor-pointer hover:-translate-y-0.5"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-t-primary font-semibold mb-1">
+                          <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-t-ice font-semibold mb-1">
                             {isEducation ? (
                               <GraduationCap className="w-3.5 h-3.5 shrink-0" />
                             ) : (
@@ -284,7 +283,7 @@ export default function SkillsExperience() {
                                 key={highlight}
                                 className="flex items-start gap-2.5 text-sm text-t-secondary"
                               >
-                                <span className="mt-2 h-1.5 w-1.5 rounded-full bg-t-primary shrink-0" />
+                                <span className="mt-2 h-1.5 w-1.5 rounded-full bg-t-ice shrink-0" />
                                 <span>{highlight}</span>
                               </li>
                             ))}
@@ -301,7 +300,7 @@ export default function SkillsExperience() {
                           </div>
                         </div>
                       )}
-                    </GlassSurface>
+                    </div>
                   </div>
                 </Reveal>
               )

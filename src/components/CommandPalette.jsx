@@ -6,6 +6,7 @@ import {
   Command,
   Copy,
   ExternalLink,
+  FileDown,
   FolderGit2,
   Github,
   Layers,
@@ -72,6 +73,22 @@ export default function CommandPalette({
         icon: theme === 'dark' ? Sun : Moon,
         action: () => {
           onToggleTheme()
+          onClose()
+        },
+      },
+      {
+        id: 'download-resume',
+        group: 'Actions',
+        label: 'Download Resume (PDF)',
+        hint: 'PDF',
+        icon: FileDown,
+        action: () => {
+          const link = document.createElement('a')
+          link.href = PROFILE.resumeUrl
+          link.download = 'Santhosh_N_Resume.pdf'
+          document.body.appendChild(link)
+          link.click()
+          link.remove()
           onClose()
         },
       },

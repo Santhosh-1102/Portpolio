@@ -18,12 +18,12 @@ const SECTION_IDS = ['hero', 'about', 'architecture', 'projects', 'experience', 
 
 function getInitialTheme() {
   try {
-    const saved = localStorage.getItem('portfolio-theme-v2')
+    const saved = localStorage.getItem('portfolio-theme-v3')
     if (saved === 'light' || saved === 'dark') return saved
   } catch {
     // Ignore storage errors
   }
-  return 'light'
+  return 'dark'
 }
 
 export default function App() {
@@ -34,7 +34,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
     try {
-      localStorage.setItem('portfolio-theme-v2', theme)
+      localStorage.setItem('portfolio-theme-v3', theme)
     } catch {
       // Ignore storage errors
     }

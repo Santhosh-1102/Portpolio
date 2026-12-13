@@ -7,9 +7,10 @@ export const PROFILE = {
     'Spring Boot & Microservices Engineer',
     'AI-Integrated Full-Stack Builder',
   ],
-  location: 'Davanagere, Karnataka, India',
+  location: 'Bengaluru, Karnataka, India',
   phone: '+91 90190 86203',
   email: 'shanthashantha1102@gmail.com',
+  resumeUrl: '/Santhosh_N_Resume.pdf',
   availability: 'Open to Java Backend & Software Engineer roles',
   tagline:
     'Software Engineer & Java Backend Developer building layered, JWT-secured Spring Boot services, microservices architectures, and RAG-powered AI backends.',
@@ -103,25 +104,25 @@ export const ARCHITECTURE_SYSTEMS = [
   },
   {
     id: 'delivery-arch',
-    title: 'Delivery Management Microservices Mesh',
+    title: 'Delivery Management Microservices',
     period: 'May – Jul 2026',
     summary:
-      'Decoupled multi-service architecture separating Restaurant, Order, and Delivery domains with Feign communication, resilience patterns, and automated QA.',
+      'Decoupled 3-service Spring Boot architecture separating Restaurant, Order, and Delivery domains with Feign Client contracts and automated Selenium QA.',
     layers: [
       {
-        stage: '01 · Service Discovery',
-        tech: 'API Gateway • Eureka Registry',
-        detail: 'Centralized request routing and dynamic instance lookup across independent Spring Boot services.',
+        stage: '01 · Inter-Service Calls',
+        tech: 'OpenFeign • RESTful APIs',
+        detail: 'Synchronous service-to-service communication with typed REST contracts across order, restaurant, and delivery workflows.',
       },
       {
         stage: '02 · Domain Services',
         tech: 'Restaurant • Order • Delivery',
-        detail: 'Three isolated Spring Boot backends communicating cleanly via OpenFeign clients and versioned REST contracts.',
+        detail: 'Three isolated Spring Boot microservices encapsulating menu, order lifecycle, and dispatch responsibilities.',
       },
       {
-        stage: '03 · Events & Fault Tolerance',
-        tech: 'Spring Kafka • Resilience4j • Spring Security',
-        detail: 'Asynchronous delivery status streams, circuit breakers, and secured service-to-service endpoints.',
+        stage: '03 · Security & Storage',
+        tech: 'Spring Security • PostgreSQL',
+        detail: 'Secured service endpoints backed by relational PostgreSQL persistence and log-based request tracing.',
       },
       {
         stage: '04 · Automated Regression',

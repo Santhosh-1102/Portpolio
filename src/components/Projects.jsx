@@ -10,11 +10,10 @@ import {
 import { PROJECTS, PROJECT_CATEGORIES } from '../data/portfolioData'
 import { GlassSurface } from '../glass'
 import ProjectModal from './ProjectModal'
+import ProjectVisual from './ProjectVisual'
 import { Reveal } from './Reveal'
 import TiltCard from './TiltCard'
 import { sounds } from '../lib/audio'
-
-const PLATE_MATERIALS = ['liquid', 'optical', 'smoked', 'crystal', 'frosted', 'satin']
 
 export default function Projects() {
   const [selectedCategory, setSelectedCategory] = useState('All')
@@ -30,7 +29,7 @@ export default function Projects() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 sm:mb-20">
           <Reveal direction="left" className="max-w-2xl min-w-0">
-            <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-t-muted font-semibold mb-3">
+            <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-t-ice font-semibold mb-3">
               03 · Projects
             </span>
             <h2 className="font-display text-3xl sm:text-5xl font-bold text-t-primary tracking-tight leading-[1.08]">
@@ -76,7 +75,6 @@ export default function Projects() {
         <div className="space-y-14 sm:space-y-24">
           {filteredProjects.map((project, idx) => {
             const isEven = idx % 2 === 0
-            const plateMaterial = PLATE_MATERIALS[idx % PLATE_MATERIALS.length]
 
             return (
               <div
@@ -87,7 +85,7 @@ export default function Projects() {
                   direction={isEven ? 'left' : 'right'}
                   className={`lg:col-span-6 min-w-0 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}
                 >
-                  <TiltCard maxTilt={5} glowColor="rgba(255, 255, 255, 0.16)" className="rounded-3xl">
+                  <TiltCard maxTilt={4} glowColor="rgba(99, 216, 232, 0.12)" className="rounded-3xl">
                     <article
                       role="button"
                       tabIndex={0}
@@ -99,64 +97,46 @@ export default function Projects() {
                         }
                       }}
                       data-cursor="OPEN"
-                      className="cursor-pointer group focus:outline-none rounded-3xl"
+                      className="editorial-card cursor-pointer group focus:outline-none rounded-3xl overflow-hidden w-full"
                     >
-                      <GlassSurface
-                        material={plateMaterial}
-                        sweep={idx === 0 || idx === 1}
-                        borderBeam={project.featured}
-                        className="rounded-3xl p-5 sm:p-8 space-y-5 sm:space-y-6 w-full"
-                      >
+                      <ProjectVisual projectId={project.id} />
+
+                      <div className="p-5 sm:p-7 space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="rounded-full bg-t-chip border border-t-subtle px-3 py-1 text-xs font-mono text-t-primary">
                             {String(idx + 1).padStart(2, '0')} · {project.category}
                           </span>
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-t-chip border border-t-subtle px-3 py-1 text-xs font-semibold text-t-primary">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-t-chip border border-t-subtle px-3 py-1 text-xs font-semibold text-t-ice">
                             <Sparkles className="w-3.5 h-3.5 shrink-0" />
                             <span>{project.metric}</span>
                           </span>
                         </div>
 
-                        <div className="rounded-2xl bg-t-surface/75 border border-t-subtle p-4 sm:p-6 space-y-4">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
-                              <span className="h-2.5 w-2.5 rounded-full bg-t-muted/50" />
-                              <span className="h-2.5 w-2.5 rounded-full bg-t-muted/75" />
-                              <span className="h-2.5 w-2.5 rounded-full bg-t-primary/80" />
-                            </div>
-                            <span className="font-mono text-[11px] uppercase tracking-wider text-t-muted">
-                              {project.year}
-                            </span>
+                        <div className="flex items-center justify-between gap-2 min-w-0 text-xs font-mono text-t-secondary">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <FolderGit2 className="w-4 h-4 text-t-ice shrink-0" />
+                            <span className="truncate">github.com/Santhosh-1102/{project.id}</span>
                           </div>
-
-                          <div className="flex items-center justify-between gap-2 min-w-0">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <FolderGit2 className="w-4 h-4 text-t-secondary shrink-0" />
-                              <span className="font-mono text-xs sm:text-sm text-t-primary truncate">
-                                github.com/Santhosh-1102/{project.id}
-                              </span>
-                            </div>
-                            <ArrowUpRight className="w-4 h-4 text-t-muted group-hover:text-t-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
-                          </div>
-
-                          <div className="pt-2 border-t border-t-subtle flex flex-wrap gap-1.5">
-                            {project.stack.slice(0, 5).map((tech) => (
-                              <span
-                                key={tech}
-                                className="rounded-md bg-t-chip border border-t-subtle px-2.5 py-0.5 font-mono text-[11px] text-t-secondary"
-                              >
-                                {tech}
-                              </span>
-                            ))}
-                            {project.stack.length > 5 && (
-                              <span className="rounded-md bg-t-chip px-2 py-0.5 font-mono text-[11px] text-t-muted">
-                                +{project.stack.length - 5}
-                              </span>
-                            )}
-                          </div>
+                          <span className="text-t-muted shrink-0">{project.year}</span>
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <div className="flex flex-wrap gap-1.5">
+                          {project.stack.slice(0, 5).map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded-md bg-t-chip border border-t-subtle px-2.5 py-0.5 font-mono text-[11px] text-t-secondary"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                          {project.stack.length > 5 && (
+                            <span className="rounded-md bg-t-chip px-2 py-0.5 font-mono text-[11px] text-t-muted">
+                              +{project.stack.length - 5}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="pt-3 border-t border-t-subtle flex flex-wrap items-center justify-between gap-3">
                           <span className="font-mono text-xs font-semibold text-t-primary group-hover:underline">
                             Read Project Details ↗
                           </span>
@@ -188,7 +168,7 @@ export default function Projects() {
                             )}
                           </div>
                         </div>
-                      </GlassSurface>
+                      </div>
                     </article>
                   </TiltCard>
                 </Reveal>
@@ -197,12 +177,9 @@ export default function Projects() {
                   direction={isEven ? 'right' : 'left'}
                   className={`lg:col-span-6 min-w-0 ${isEven ? 'lg:order-2' : 'lg:order-1'}`}
                 >
-                  <GlassSurface
-                    material="frosted"
-                    className="rounded-3xl p-6 sm:p-9 space-y-5 w-full"
-                  >
+                  <div className="editorial-card rounded-3xl p-6 sm:p-9 space-y-5 w-full">
                     <div>
-                      <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-t-muted mb-2">
+                      <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-t-ice mb-2">
                         {project.subtitle}
                       </div>
                       <h3 className="font-display text-2xl sm:text-3xl font-bold text-t-primary tracking-tight">
@@ -217,7 +194,7 @@ export default function Projects() {
                     <div className="space-y-2.5 pt-1">
                       {project.impact.map((bullet) => (
                         <div key={bullet} className="flex items-start gap-2.5 text-xs sm:text-sm text-t-secondary">
-                          <CheckCircle2 className="w-4 h-4 text-t-primary shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-t-ice shrink-0 mt-0.5" />
                           <span>{bullet}</span>
                         </div>
                       ))}
@@ -239,7 +216,7 @@ export default function Projects() {
                         {project.year}
                       </span>
                     </div>
-                  </GlassSurface>
+                  </div>
                 </Reveal>
               </div>
             )

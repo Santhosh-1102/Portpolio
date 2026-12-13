@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import {
   Check,
+  CheckCircle2,
   Copy,
+  ExternalLink,
   Github,
   Linkedin,
   Mail,
   MapPin,
   Phone,
   Send,
-  Sparkles,
 } from 'lucide-react'
 import { PROFILE } from '../data/portfolioData'
 import { GlassSurface } from '../glass'
@@ -19,9 +20,17 @@ const TOPICS = ['Java Backend Role', 'Full-Stack Role', 'Project Collaboration',
 export default function Contact() {
   const [selectedTopic, setSelectedTopic] = useState(TOPICS[0])
   const [formData, setFormData] = useState({ name: '', email: '', message: '' })
-  const [submitted, setSubmitted] = useState(false)
+  const [status, setStatus] = useState('idle') // 'idle' | 'sending' | 'draft' | 'sent'
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+
+  const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT
+
+  const buildMailtoHref = () => {
+    const subject = `[${selectedTopic}] Inquiry from ${formData.name.trim() || 'Portfolio Visitor'}`
+    const body = `${formData.message.trim()}\n\n--\nReply to: ${formData.email.trim()}`
+    return `mailto:${PROFILE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  }
 
   const handleCopyEmail = async () => {
     try {
@@ -33,7 +42,7 @@ export default function Contact() {
     }
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
       setError('Please fill out your name, email, and message.')
@@ -44,35 +53,59 @@ export default function Contact() {
       return
     }
     setError('')
-    setSubmitted(true)
+
+    if (endpoint) {
+      try {
+        setStatus('sending')
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+            topic: selectedTopic,
+            message: formData.message.trim(),
+          }),
+        })
+        if (!res.ok) throw new Error('Request failed')
+        setStatus('sent')
+      } catch {
+        setStatus('idle')
+        setError('Could not reach the message service. Please email directly below.')
+      }
+      return
+    }
+
+    // No backend endpoint configured: open a prefilled draft cleanly instead of claiming sent
+    window.location.href = buildMailtoHref()
+    setStatus('draft')
   }
 
   const resetForm = () => {
     setFormData({ name: '', email: '', message: '' })
-    setSubmitted(false)
+    setStatus('idle')
+    setError('')
   }
 
   return (
     <section id="contact" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-x-clip">
       <div className="mx-auto max-w-6xl">
-        <GlassSurface material="liquid" borderBeam sweep className="relative rounded-3xl p-5 sm:p-10 lg:p-12">
+        <GlassSurface material="smoked" borderBeam className="relative rounded-3xl p-5 sm:p-10 lg:p-12">
           <div className="relative grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             <Reveal direction="left" className="lg:col-span-5 min-w-0 space-y-5">
               <div>
-                <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-t-muted font-semibold mb-3">
+                <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-t-ice font-semibold mb-3">
                   05 · Contact
                 </span>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold text-t-primary tracking-tight">
                   Let&apos;s work{' '}
-                  <span className="text-glass-gradient">
-                    together.
-                  </span>
+                  <span className="text-glass-gradient">together.</span>
                 </h2>
               </div>
 
               <p className="text-t-secondary leading-relaxed text-sm sm:text-base">
-                Looking for a Java Backend Developer or Software Engineer experienced in Spring Boot,
-                Microservices, PostgreSQL, and AI integrations? Reach out anytime.
+                Open to Java Backend Developer and Software Engineer opportunities. Reach out via email,
+                phone, or LinkedIn anytime.
               </p>
 
               <div className="space-y-3 pt-1">
@@ -125,7 +158,7 @@ export default function Contact() {
                     <MapPin className="w-4 h-4" />
                   </span>
                   <div className="min-w-0">
-                    <div className="text-xs text-t-muted">Location</div>
+                    <div className="text-xs text-t-muted">Current Location</div>
                     <div className="text-sm font-medium text-t-primary">{PROFILE.location}</div>
                   </div>
                 </div>
@@ -154,27 +187,18 @@ export default function Contact() {
             </Reveal>
 
             <Reveal direction="right" className="lg:col-span-7 min-w-0">
-              <GlassSurface material="frosted" className="rounded-2xl p-5 sm:p-8">
-                {submitted ? (
+              <div className="editorial-card rounded-2xl p-5 sm:p-8">
+                {status === 'sent' ? (
                   <div className="py-10 text-center space-y-4 animate-fade-up">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-t-chip border border-t-strong text-t-primary">
-                      <Sparkles className="w-7 h-7" />
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-t-chip border border-t-strong text-emerald-400">
+                      <CheckCircle2 className="w-7 h-7" />
                     </div>
                     <h3 className="font-display text-2xl font-bold text-t-primary">
-                      Thanks for reaching out, {formData.name}!
+                      Message sent, {formData.name}!
                     </h3>
                     <p className="text-sm text-t-secondary max-w-md mx-auto">
-                      Your message regarding <span className="text-t-primary font-semibold">{selectedTopic}</span> is
-                      ready. You can also send it directly via{' '}
-                      <a
-                        href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(
-                          `[${selectedTopic}] Message from ${formData.name}`,
-                        )}&body=${encodeURIComponent(formData.message)}`}
-                        className="text-t-primary underline font-medium"
-                      >
-                        your email client
-                      </a>
-                      .
+                      Thanks for writing in about <span className="text-t-primary font-semibold">{selectedTopic}</span>.
+                      I will get back to you at {formData.email}.
                     </p>
                     <button
                       type="button"
@@ -182,6 +206,44 @@ export default function Contact() {
                       className="mt-2 inline-flex items-center gap-2 rounded-xl bg-t-chip border border-t-subtle px-5 py-2.5 text-sm font-medium text-t-primary hover:border-t-strong transition-colors cursor-pointer"
                     >
                       Send Another Message
+                    </button>
+                  </div>
+                ) : status === 'draft' ? (
+                  <div className="py-10 text-center space-y-4 animate-fade-up">
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-t-chip border border-t-strong text-t-ice">
+                      <Mail className="w-7 h-7" />
+                    </div>
+                    <h3 className="font-display text-2xl font-bold text-t-primary">
+                      Email draft prepared
+                    </h3>
+                    <p className="text-sm text-t-secondary max-w-md mx-auto leading-relaxed">
+                      No direct web form service is connected on this static site, so your browser was
+                      asked to open your email app with a prefilled draft for{' '}
+                      <span className="text-t-primary font-semibold">{selectedTopic}</span>.
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                      <a
+                        href={buildMailtoHref()}
+                        className="inline-flex items-center gap-2 rounded-xl bg-t-primary text-t-page px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                        <span>Open Email App</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        className="inline-flex items-center gap-2 rounded-xl bg-t-chip border border-t-subtle px-5 py-2.5 text-sm font-medium text-t-primary hover:border-t-strong transition-colors cursor-pointer"
+                      >
+                        <Copy className="w-4 h-4" />
+                        <span>{copied ? 'Copied Email' : `Copy ${PROFILE.email}`}</span>
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={resetForm}
+                      className="text-xs font-mono text-t-muted hover:text-t-primary underline cursor-pointer"
+                    >
+                      Edit message
                     </button>
                   </div>
                 ) : (
@@ -215,6 +277,7 @@ export default function Contact() {
                         </label>
                         <input
                           id="contact-name"
+                          name="name"
                           type="text"
                           placeholder="Your Name"
                           value={formData.name}
@@ -228,6 +291,7 @@ export default function Contact() {
                         </label>
                         <input
                           id="contact-email"
+                          name="email"
                           type="email"
                           placeholder="you@company.com"
                           value={formData.email}
@@ -243,8 +307,9 @@ export default function Contact() {
                       </label>
                       <textarea
                         id="contact-message"
+                        name="message"
                         rows={4}
-                        placeholder="Share details about the opportunity, backend project, or collaboration..."
+                        placeholder="Share details about the role, backend project, or collaboration..."
                         value={formData.message}
                         onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                         className="w-full rounded-xl bg-t-input border border-t-subtle px-4 py-3 text-sm text-t-primary placeholder:text-t-muted focus:outline-none focus:border-t-strong transition-all resize-none"
@@ -252,21 +317,28 @@ export default function Contact() {
                     </div>
 
                     {error && (
-                      <p role="alert" className="text-xs font-medium text-rose-500">
+                      <p role="alert" className="text-xs font-medium text-rose-400">
                         {error}
                       </p>
                     )}
 
                     <button
                       type="submit"
-                      className="btn-shine w-full inline-flex items-center justify-center gap-2 rounded-xl bg-t-primary text-t-page px-6 py-3.5 text-sm font-semibold shadow-lg hover:scale-[1.01] transition-all cursor-pointer"
+                      disabled={status === 'sending'}
+                      className="btn-shine w-full inline-flex items-center justify-center gap-2 rounded-xl bg-t-primary text-t-page px-6 py-3.5 text-sm font-semibold shadow-lg hover:scale-[1.01] transition-all cursor-pointer disabled:opacity-60"
                     >
                       <Send className="w-4 h-4" />
-                      <span>Send Message</span>
+                      <span>
+                        {status === 'sending'
+                          ? 'Sending...'
+                          : endpoint
+                            ? 'Send Message'
+                            : 'Prepare Email Draft'}
+                      </span>
                     </button>
                   </form>
                 )}
-              </GlassSurface>
+              </div>
             </Reveal>
           </div>
         </GlassSurface>

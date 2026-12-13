@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Menu, X, ArrowUpRight, Command, Moon, Sun } from 'lucide-react'
+import { Menu, X, ArrowUpRight, Command, FileDown, Github, Moon, Sun } from 'lucide-react'
 import { PROFILE } from '../data/portfolioData'
 import { GlassSurface } from '../glass'
 import SoundManager from './SoundManager'
@@ -123,6 +123,17 @@ export default function Navbar({
             </nav>
 
             <div className="hidden lg:flex items-center gap-2">
+              <a
+                href={PROFILE.socials[0].url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub profile"
+                title="GitHub"
+                className="inline-flex items-center justify-center rounded-xl bg-t-chip border border-t-subtle p-2 text-t-secondary hover:text-t-primary hover:border-t-strong transition-all duration-200"
+              >
+                <Github className="w-4 h-4" />
+              </a>
+
               <button
                 type="button"
                 onClick={() => {
@@ -208,6 +219,18 @@ export default function Navbar({
                   </button>
                 )
               })}
+              <a
+                href={PROFILE.resumeUrl}
+                download="Santhosh_N_Resume.pdf"
+                onClick={() => {
+                  sounds.click()
+                  setMobileOpen(false)
+                }}
+                className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-t-primary hover:bg-t-chip flex items-center gap-2"
+              >
+                <FileDown className="w-4 h-4 text-t-ice" />
+                <span>Download Resume (PDF)</span>
+              </a>
               <button
                 type="button"
                 onClick={() => {

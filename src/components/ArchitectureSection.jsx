@@ -1,18 +1,23 @@
 import { ArrowRight, Cpu, Layers, Server, ShieldCheck } from 'lucide-react'
 import { ARCHITECTURE_SYSTEMS } from '../data/portfolioData'
 import { GlassSurface } from '../glass'
+import ProjectVisual from './ProjectVisual'
 import { Reveal } from './Reveal'
 import TiltCard from './TiltCard'
 
 const STAGE_ICONS = [ShieldCheck, Server, Cpu, Layers]
-const CHAPTER_MATERIALS = ['liquid', 'smoked', 'frosted']
+const DIAGRAM_IDS = {
+  'intellidesk-arch': 'intellidesk',
+  'delivery-arch': 'delivery-microservices',
+  'library-arch': 'libraryhub',
+}
 
 export default function ArchitectureSection() {
   return (
     <section id="architecture" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-x-clip">
       <div className="mx-auto max-w-6xl">
         <Reveal direction="left" className="max-w-3xl mb-16 sm:mb-20">
-          <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-t-muted font-semibold mb-3">
+          <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-t-ice font-semibold mb-3">
             02 · System Design
           </span>
           <h2 className="font-display text-3xl sm:text-5xl font-bold text-t-primary tracking-tight leading-[1.08]">
@@ -22,28 +27,27 @@ export default function ArchitectureSection() {
             </span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-t-secondary leading-relaxed">
-            A breakdown of authentication, domain logic, data storage, AI integrations, and deployment
-            across three recent systems.
+            Service boundaries, authentication, persistence, AI retrieval, and test automation across
+            three recent backend systems.
           </p>
         </Reveal>
 
         <div className="space-y-20 sm:space-y-28">
           {ARCHITECTURE_SYSTEMS.map((sys, sysIdx) => {
             const summaryFromLeft = sysIdx % 2 === 0
-            const summaryMaterial = CHAPTER_MATERIALS[sysIdx % CHAPTER_MATERIALS.length]
+            const diagramId = DIAGRAM_IDS[sys.id]
 
             return (
               <div key={sys.id} className="space-y-6 sm:space-y-8">
                 <Reveal direction={summaryFromLeft ? 'left' : 'right'}>
                   <GlassSurface
-                    material={summaryMaterial}
-                    sweep={sysIdx === 0}
+                    material="smoked"
                     borderBeam={sysIdx === 0}
-                    className="rounded-3xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+                    className="rounded-3xl p-6 sm:p-8 lg:p-10 grid lg:grid-cols-12 gap-8 items-center"
                   >
-                    <div className="space-y-2.5 max-w-3xl min-w-0">
+                    <div className="lg:col-span-6 space-y-3 min-w-0">
                       <div className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-wider text-t-muted">
-                        <span className="rounded-full bg-t-chip border border-t-subtle px-3 py-1 text-t-primary font-semibold">
+                        <span className="rounded-full bg-t-chip border border-t-subtle px-3 py-1 text-t-ice font-semibold">
                           System 0{sysIdx + 1}
                         </span>
                         <span>{sys.period}</span>
@@ -54,15 +58,15 @@ export default function ArchitectureSection() {
                       <p className="text-sm sm:text-base text-t-secondary leading-relaxed">
                         {sys.summary}
                       </p>
+                      <div className="pt-2 inline-flex items-center gap-2 font-mono text-xs text-t-muted">
+                        <span>4-Layer Architecture</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-t-ice" />
+                      </div>
                     </div>
 
-                    <GlassSurface
-                      material="crystal"
-                      className="shrink-0 inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-mono text-xs text-t-primary self-start lg:self-auto"
-                    >
-                      <span>4-Layer Architecture</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </GlassSurface>
+                    <div className="lg:col-span-6 min-w-0">
+                      {diagramId && <ProjectVisual projectId={diagramId} compact />}
+                    </div>
                   </GlassSurface>
                 </Reveal>
 
@@ -70,22 +74,17 @@ export default function ArchitectureSection() {
                   {sys.layers.map((layer, idx) => {
                     const Icon = STAGE_ICONS[idx % STAGE_ICONS.length]
                     const enterFrom = idx < 2 ? 'left' : 'right'
-                    const cardMaterial =
-                      idx === 0 ? 'crystal' : idx === 1 ? 'satin' : idx === 2 ? 'liquid' : 'smoked'
 
                     return (
                       <Reveal key={`${sys.id}-${layer.stage}`} direction={enterFrom} className="min-w-0">
-                        <TiltCard maxTilt={5} glowColor="rgba(255, 255, 255, 0.16)" className="rounded-2xl h-full">
-                          <GlassSurface
-                            material={cardMaterial}
-                            className="rounded-2xl p-6 h-full flex flex-col justify-between space-y-5"
-                          >
-                            <div className="space-y-3.5">
+                        <TiltCard maxTilt={4} glowColor="rgba(99, 216, 232, 0.12)" className="rounded-2xl h-full">
+                          <div className="editorial-card rounded-2xl p-6 h-full flex flex-col justify-between space-y-4">
+                            <div className="space-y-3">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="font-mono text-[11px] uppercase tracking-wider text-t-muted">
                                   {layer.stage}
                                 </span>
-                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-t-chip border border-t-subtle text-t-primary">
+                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-t-chip border border-t-subtle text-t-ice">
                                   <Icon className="w-4 h-4" />
                                 </span>
                               </div>
@@ -96,8 +95,8 @@ export default function ArchitectureSection() {
                                 {layer.detail}
                               </p>
                             </div>
-                            <div className="h-px w-full bg-gradient-to-r from-white/30 to-transparent" />
-                          </GlassSurface>
+                            <div className="h-px w-full bg-gradient-to-r from-white/15 to-transparent" />
+                          </div>
                         </TiltCard>
                       </Reveal>
                     )

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CheckCircle2, ExternalLink, Github, Sparkles, X } from 'lucide-react'
 import { GlassSurface } from '../glass'
+import ProjectVisual from './ProjectVisual'
 import { sounds } from '../lib/audio'
 
 export default function ProjectModal({ project, onClose }) {
@@ -54,7 +55,7 @@ export default function ProjectModal({ project, onClose }) {
                 data-lenis-prevent="true"
                 className="w-full max-h-[90vh] overflow-y-auto overflow-x-hidden"
               >
-                <div className="relative p-6 sm:p-8 bg-gradient-to-br from-[#232836] via-[#383e4e] to-[#566078] border-b border-white/20">
+                <div className="relative p-6 sm:p-8 bg-gradient-to-br from-[#0F1219] via-[#151A26] to-[#1D2434] border-b border-white/15">
                   <button
                     type="button"
                     onClick={() => {
@@ -74,7 +75,7 @@ export default function ProjectModal({ project, onClose }) {
                     <span className="rounded-full bg-black/45 border border-white/15 px-3 py-1">
                       {project.year}
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/15 border border-white/20 px-3 py-1 font-semibold">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/20 px-3 py-1 font-semibold text-[#63D8E8]">
                       <Sparkles className="w-3.5 h-3.5 shrink-0" />
                       {project.metric}
                     </span>
@@ -86,10 +87,12 @@ export default function ProjectModal({ project, onClose }) {
                   >
                     {project.title}
                   </h3>
-                  <p className="mt-1.5 text-zinc-200 text-sm sm:text-base">{project.subtitle}</p>
+                  <p className="mt-1.5 text-zinc-300 text-sm sm:text-base">{project.subtitle}</p>
                 </div>
 
                 <div className="p-6 sm:p-8 space-y-6">
+                  <ProjectVisual projectId={project.id} compact />
+
                   <p className="text-t-secondary leading-relaxed text-base">{project.summary}</p>
 
                   <div className="grid sm:grid-cols-2 gap-4">
@@ -114,7 +117,7 @@ export default function ProjectModal({ project, onClose }) {
                     <ul className="space-y-2.5">
                       {project.impact.map((item) => (
                         <li key={item} className="flex items-start gap-2.5 text-sm text-t-secondary">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-t-ice shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}

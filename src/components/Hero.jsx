@@ -6,6 +6,7 @@ import {
   Check,
   Code2,
   Copy,
+  FileDown,
   Github,
   Layers,
   Linkedin,
@@ -135,7 +136,7 @@ export default function Hero() {
       className="relative min-h-screen flex items-center pt-28 pb-24 px-4 sm:px-6 overflow-x-clip"
     >
       <div className="relative z-10 mx-auto max-w-6xl w-full grid lg:grid-cols-12 gap-8 items-end">
-        <div className="lg:col-span-8 min-w-0 space-y-8 animate-fade-up">
+        <div className="lg:col-span-8 min-w-0 space-y-7 animate-fade-up">
           <div className="flex flex-wrap items-center gap-3">
             <GlassSurface
               material="crystal"
@@ -147,27 +148,27 @@ export default function Hero() {
               </span>
               <span className="truncate">{PROFILE.availability}</span>
             </GlassSurface>
-            <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-[0.2em] text-t-muted">
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-t-muted">
               {PROFILE.location}
             </span>
           </div>
 
           <div className="space-y-4">
-            <div className="font-mono text-xs sm:text-sm uppercase tracking-[0.24em] text-t-muted font-semibold">
+            <div className="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-t-ice font-semibold">
               <ScrambleText text={`${PROFILE.name} — ${PROFILE.handle}`} />
             </div>
 
-            <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.85rem] font-bold tracking-[-0.03em] leading-[1.02] text-t-primary">
-              Building reliable{' '}
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.6rem] font-bold tracking-[-0.03em] leading-[1.03] text-t-primary">
+              Java Backend{' '}
               <span className="text-glass-gradient">
-                Java &amp; AI
+                Developer
               </span>
               <br />
-              backend systems.
+              &amp; Spring Boot Engineer.
             </h1>
 
-            <div className="flex items-center gap-3 text-lg sm:text-2xl font-medium text-t-secondary pt-1">
-              <span className="font-mono text-t-muted">&gt;_</span>
+            <div className="flex items-center gap-3 text-base sm:text-xl font-medium text-t-secondary pt-1">
+              <span className="font-mono text-t-ice">&gt;_</span>
               <ScrambleText
                 key={roleIndex}
                 text={PROFILE.roles[roleIndex]}
@@ -180,8 +181,8 @@ export default function Hero() {
             {PROFILE.tagline}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3.5 pt-2">
-            <MagneticWrap strength={0.25}>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <MagneticWrap strength={0.22}>
               <a
                 href="#projects"
                 onClick={(e) => {
@@ -189,59 +190,57 @@ export default function Hero() {
                   scrollToSection('projects')
                 }}
                 data-cursor="EXPLORE"
-                className="btn-shine group inline-flex items-center gap-2.5 rounded-full bg-t-primary text-t-page px-7 py-4 text-sm font-semibold shadow-xl transition-transform duration-300 hover:scale-[1.03]"
+                className="btn-shine group inline-flex items-center gap-2 rounded-full bg-t-primary text-t-page px-6 py-3.5 text-sm font-semibold shadow-xl transition-transform duration-300 hover:scale-[1.03]"
               >
                 <span>View Projects</span>
                 <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </MagneticWrap>
 
-            <MagneticWrap strength={0.2}>
-              <button
-                type="button"
-                onClick={copyEmail}
-                data-cursor="COPY"
-                className="cursor-pointer focus:outline-none max-w-full"
+            <MagneticWrap strength={0.18}>
+              <a
+                href={PROFILE.resumeUrl}
+                download="Santhosh_N_Resume.pdf"
+                onClick={() => sounds.click()}
+                data-cursor="PDF"
+                className="inline-flex items-center gap-2 rounded-full editorial-card px-5 py-3.5 text-sm font-semibold text-t-primary transition-transform duration-200 hover:scale-[1.02]"
               >
-                <GlassSurface
-                  material="crystal"
-                  sweep
-                  className="btn-shine inline-flex items-center gap-2 rounded-full px-5 sm:px-6 py-4 text-sm font-medium text-t-primary transition-transform duration-200 hover:scale-[1.02] max-w-full"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                      <span className="text-emerald-500 font-semibold">Email Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4 text-t-muted shrink-0" />
-                      <span className="truncate">{PROFILE.email}</span>
-                    </>
-                  )}
-                </GlassSurface>
-              </button>
+                <FileDown className="w-4 h-4 text-t-ice" />
+                <span>Download Resume</span>
+              </a>
             </MagneticWrap>
 
-            <MagneticWrap strength={0.2}>
-              <button
-                type="button"
-                onClick={() => {
-                  sounds.click()
-                  setDrawerOpen(true)
-                }}
-                data-cursor="CODE"
-                className="cursor-pointer focus:outline-none"
-              >
-                <GlassSurface
-                  material="optical"
-                  className="inline-flex items-center gap-2 rounded-full px-5 py-4 text-sm font-mono text-t-primary transition-transform duration-200 hover:scale-[1.02]"
-                >
-                  <Code2 className="w-4 h-4" />
-                  <span>Developer.java</span>
-                </GlassSurface>
-              </button>
-            </MagneticWrap>
+            <button
+              type="button"
+              onClick={copyEmail}
+              data-cursor="COPY"
+              className="inline-flex items-center gap-2 rounded-full bg-t-chip border border-t-subtle px-5 py-3.5 text-xs sm:text-sm font-medium text-t-secondary hover:text-t-primary hover:border-t-strong transition-colors cursor-pointer max-w-full"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <span className="text-emerald-400 font-semibold">Email Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4 text-t-muted shrink-0" />
+                  <span className="truncate">{PROFILE.email}</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                sounds.click()
+                setDrawerOpen(true)
+              }}
+              data-cursor="CODE"
+              className="inline-flex items-center gap-2 rounded-full bg-t-chip border border-t-subtle px-4 py-3.5 text-xs sm:text-sm font-mono text-t-primary hover:border-t-strong transition-colors cursor-pointer"
+            >
+              <Code2 className="w-4 h-4 text-t-ice" />
+              <span>Developer.java</span>
+            </button>
           </div>
         </div>
 
@@ -250,17 +249,16 @@ export default function Hero() {
           style={{ animationDelay: '120ms' }}
         >
           <GlassSurface
-            material="liquid"
-            sweep
+            material="smoked"
             borderBeam
             className="w-full max-w-sm lg:max-w-xs rounded-3xl p-5 space-y-4"
           >
             <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-widest text-t-muted">
               <span className="inline-flex items-center gap-1.5 text-t-primary font-semibold">
-                <Layers className="w-3.5 h-3.5" />
+                <Layers className="w-3.5 h-3.5 text-t-ice" />
                 Core Stack
               </span>
-              <span>2026</span>
+              <span>Backend Focus</span>
             </div>
 
             <div className="space-y-2 font-mono text-xs">
@@ -308,7 +306,7 @@ export default function Hero() {
                   <Mail className="w-4 h-4" />
                 </a>
               </div>
-              <span className="font-mono text-[11px] text-t-primary font-semibold">
+              <span className="font-mono text-[11px] text-t-ice font-semibold">
                 6 Public Repos
               </span>
             </div>
@@ -340,7 +338,7 @@ export default function Hero() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={() => setDrawerOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 18 }}
@@ -349,7 +347,7 @@ export default function Hero() {
               transition={{ type: 'spring', stiffness: 280, damping: 25 }}
               onClick={(e) => e.stopPropagation()}
               data-lenis-prevent="true"
-              className="border-beam-card w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-[#09090c] border border-white/15 shadow-2xl overflow-hidden"
+              className="border-beam-card w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-[#0B0D13] border border-white/15 shadow-2xl overflow-hidden"
             >
               <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-white/10 bg-white/[0.03] shrink-0">
                 <div className="hidden sm:flex items-center gap-2 shrink-0">
