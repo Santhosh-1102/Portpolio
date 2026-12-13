@@ -41,14 +41,14 @@ export default function SkillsExperience() {
   const lineEndY = 144 + Math.sin(selectedAngleRad) * orbitRadius
 
   return (
-    <section id="experience" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-x-clip">
+    <section id="experience" className="relative py-16 sm:py-24 px-4 sm:px-6 overflow-x-clip">
       <div className="mx-auto max-w-6xl">
         <Reveal direction="left">
-          <div className="max-w-2xl mb-14">
-            <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-t-ice font-semibold mb-3">
+          <div className="max-w-2xl mb-10 sm:mb-12">
+            <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-t-ice font-semibold mb-2">
               04 · Skills &amp; Experience
             </span>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold text-t-primary tracking-tight">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-t-primary tracking-tight">
               Technical skills and{' '}
               <span className="text-glass-gradient">
                 practical experience.
@@ -181,23 +181,6 @@ export default function SkillsExperience() {
                       </span>
                     ))}
                   </div>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {currentSkillGroup.skills.map((skill, idx) => (
-                    <button
-                      key={skill.name}
-                      type="button"
-                      onClick={() => setSelectedSkillIdx(idx)}
-                      className={`rounded-lg px-2.5 py-1 font-mono text-[11px] transition-all cursor-pointer ${
-                        selectedSkillIdx === idx
-                          ? 'bg-t-primary text-t-page font-semibold'
-                          : 'bg-t-chip text-t-muted border border-t-subtle hover:text-t-primary hover:border-t-strong'
-                      }`}
-                    >
-                      {skill.name}
-                    </button>
-                  ))}
                 </div>
               </GlassSurface>
             </TiltCard>

@@ -13,31 +13,29 @@ const ICON_MAP = {
 
 export default function About() {
   return (
-    <section id="about" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-x-clip">
-      <div className="mx-auto max-w-6xl">
+    <section id="about" className="relative py-16 sm:py-24 px-4 sm:px-6 overflow-x-clip">
+      <div className="mx-auto max-w-6xl space-y-8">
         <Reveal direction="left">
-          <div className="max-w-2xl mb-14">
-            <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-t-ice font-semibold mb-3">
+          <div className="max-w-2xl">
+            <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-t-ice font-semibold mb-2">
               01 · About Me
             </span>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold text-t-primary tracking-tight">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-t-primary tracking-tight">
               Writing clean code and{' '}
-              <span className="text-glass-gradient">
-                dependable backends.
-              </span>
+              <span className="text-glass-gradient">dependable backends.</span>
             </h2>
           </div>
         </Reveal>
 
-        <div className="grid lg:grid-cols-12 gap-8 items-start mb-12">
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
           <Reveal className="lg:col-span-7 min-w-0" direction="left">
-            <GlassSurface material="smoked" className="rounded-3xl p-6 sm:p-8 space-y-5">
+            <GlassSurface material="smoked" className="rounded-3xl p-6 sm:p-7 space-y-4">
               {PROFILE.aboutParagraphs.map((paragraph, idx) => (
-                <p key={idx} className="text-t-secondary leading-relaxed text-base sm:text-lg">
+                <p key={idx} className="text-t-secondary leading-relaxed text-sm sm:text-base">
                   {paragraph}
                 </p>
               ))}
-              <div className="pt-2 flex flex-wrap gap-2">
+              <div className="pt-1 flex flex-wrap gap-1.5">
                 {[
                   'Java 21 & Spring Boot 3',
                   'Microservices & Feign',
@@ -47,7 +45,7 @@ export default function About() {
                 ].map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full bg-t-chip border border-t-subtle px-3.5 py-1 text-xs font-medium text-t-secondary hover:border-t-strong hover:text-t-primary transition-colors"
+                    className="rounded-full bg-t-chip border border-t-subtle px-3 py-1 text-xs font-medium text-t-secondary"
                   >
                     {tag}
                   </span>
@@ -56,19 +54,19 @@ export default function About() {
             </GlassSurface>
           </Reveal>
 
-          <div className="lg:col-span-5 min-w-0 grid grid-cols-2 gap-4">
+          <div className="lg:col-span-5 min-w-0 grid grid-cols-2 gap-3.5">
             {PROFILE.stats.map((stat) => (
               <Reveal key={stat.label} direction="right" className="min-w-0">
                 <TiltCard
-                  maxTilt={6}
+                  maxTilt={5}
                   glowColor="rgba(99, 216, 232, 0.14)"
                   className="rounded-2xl h-full"
                 >
-                  <div className="editorial-card group rounded-2xl p-5 sm:p-6 h-full">
-                    <div className="font-display text-3xl sm:text-4xl font-bold text-t-primary">
+                  <div className="editorial-card rounded-2xl p-4 sm:p-5 h-full">
+                    <div className="font-display text-2xl sm:text-3xl font-bold text-t-primary">
                       <CountUp value={stat.value} />
                     </div>
-                    <div className="mt-2 text-xs sm:text-sm text-t-muted font-medium">
+                    <div className="mt-1.5 text-xs text-t-muted font-medium">
                       {stat.label}
                     </div>
                   </div>
@@ -78,28 +76,24 @@ export default function About() {
           </div>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {PROFILE.pillars.map((pillar, idx) => {
+        {/* Compact 4-Strength Strip instead of 4 oversized mobile cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {PROFILE.pillars.map((pillar) => {
             const Icon = ICON_MAP[pillar.icon] || Sparkles
-            const dir = idx < 2 ? 'left' : 'right'
             return (
-              <Reveal key={pillar.title} direction={dir} className="min-w-0">
-                <TiltCard
-                  maxTilt={5}
-                  glowColor="rgba(99, 216, 232, 0.12)"
-                  className="rounded-2xl h-full"
-                >
-                  <div className="editorial-card group rounded-2xl p-6 h-full">
-                    <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-t-chip border border-t-subtle text-t-ice transition-transform duration-300 group-hover:scale-105">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <h3 className="font-display text-lg font-semibold text-t-primary mb-2">
-                      {pillar.title}
-                    </h3>
-                    <p className="text-sm text-t-muted leading-relaxed">{pillar.description}</p>
-                  </div>
-                </TiltCard>
-              </Reveal>
+              <div key={pillar.title} className="editorial-card rounded-2xl p-4 sm:p-5 space-y-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-t-chip border border-t-subtle text-t-ice">
+                    <Icon className="w-4 h-4" />
+                  </span>
+                  <h3 className="font-display text-sm font-semibold text-t-primary">
+                    {pillar.title}
+                  </h3>
+                </div>
+                <p className="text-xs text-t-muted leading-relaxed line-clamp-3">
+                  {pillar.description}
+                </p>
+              </div>
             )
           })}
         </div>

@@ -88,7 +88,7 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-x-clip">
+    <section id="contact" className="relative py-16 sm:py-24 px-4 sm:px-6 overflow-x-clip">
       <div className="mx-auto max-w-6xl">
         <GlassSurface material="smoked" borderBeam className="relative rounded-3xl p-5 sm:p-10 lg:p-12">
           <div className="relative grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">

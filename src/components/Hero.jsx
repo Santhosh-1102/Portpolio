@@ -133,7 +133,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center pt-28 pb-24 px-4 sm:px-6 overflow-x-clip"
+      className="relative min-h-[88vh] sm:min-h-screen flex items-center pt-24 pb-16 sm:pt-28 sm:pb-24 px-4 sm:px-6 overflow-x-clip"
     >
       <div className="relative z-10 mx-auto max-w-6xl w-full grid lg:grid-cols-12 gap-8 items-end">
         <div className="lg:col-span-8 min-w-0 space-y-7 animate-fade-up">
