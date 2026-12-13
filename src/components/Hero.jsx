@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowDown,
@@ -18,7 +18,6 @@ import { PROFILE } from '../data/portfolioData'
 import { GlassSurface } from '../glass'
 import ScrambleText from './ScrambleText'
 import MagneticWrap from './MagneticWrap'
-import { gsap } from '../lib/gsap'
 import { sounds } from '../lib/audio'
 
 const CODE_TABS = [
@@ -37,13 +36,13 @@ const CODE_TABS = [
   },
   {
     id: 'shipped',
-    filename: 'repos.log',
+    filename: 'projects.log',
     lines: [
-      { num: '01', content: '[✓] IntelliDesk — Spring Boot 3 + RAG + Gemini AI', color: 'text-white' },
-      { num: '02', content: '[✓] LibraryHub — Spring MVC + Security 6 + Render', color: 'text-zinc-200' },
-      { num: '03', content: '[✓] food_delivery_microservices — Feign + 40+ Tests', color: 'text-zinc-300' },
-      { num: '04', content: '[✓] BankingPortal-Api — JWT + MySQL + Postman', color: 'text-zinc-200' },
-      { num: '05', content: '[✓] Movie-Booking-System — API Gateway + Registry', color: 'text-zinc-300' },
+      { num: '01', content: '[OK] IntelliDesk — Spring Boot 3 + RAG + Gemini AI', color: 'text-white' },
+      { num: '02', content: '[OK] LibraryHub — Spring MVC + Security 6 + Render', color: 'text-zinc-200' },
+      { num: '03', content: '[OK] food_delivery_microservices — Feign + 40+ Tests', color: 'text-zinc-300' },
+      { num: '04', content: '[OK] BankingPortal-Api — JWT + MySQL + Postman', color: 'text-zinc-200' },
+      { num: '05', content: '[OK] Movie-Booking-System — API Gateway + Registry', color: 'text-zinc-300' },
     ],
   },
 ]
@@ -54,7 +53,7 @@ const BOOT_SEQUENCE = [
   { num: '03', content: '[INFO] PostgreSQL 16 + pgvector HNSW index ready', color: 'text-zinc-200' },
   { num: '04', content: '[INFO] Redis 7 TTL OTP cache connected (:6379)', color: 'text-zinc-300' },
   { num: '05', content: '[INFO] Spring Security 6 JWT filter chain active', color: 'text-zinc-200' },
-  { num: '06', content: '[READY] Portfolio API online in 1.18s — 200 OK', color: 'text-emerald-400' },
+  { num: '06', content: '[READY] Application started in 1.18s — 200 OK', color: 'text-emerald-400' },
 ]
 
 export default function Hero() {
@@ -65,10 +64,6 @@ export default function Hero() {
   const [booting, setBooting] = useState(false)
   const [bootStep, setBootStep] = useState(0)
 
-  const sectionRef = useRef(null)
-  const leftRef = useRef(null)
-  const rightRef = useRef(null)
-
   useEffect(() => {
     const interval = setInterval(() => {
       setRoleIndex((prev) => (prev + 1) % PROFILE.roles.length)
@@ -77,51 +72,39 @@ export default function Hero() {
   }, [])
 
   useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    const ctx = gsap.context(() => {
-      if (leftRef.current) {
-        gsap.to(leftRef.current, {
-          x: -140,
-          opacity: 0.08,
-          scale: 0.95,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.7,
-          },
-        })
-      }
-      if (rightRef.current) {
-        gsap.to(rightRef.current, {
-          x: 110,
-          opacity: 0.92,
-          ease: 'liquidGlass',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.7,
-          },
-        })
-      }
-    }, sectionRef)
-
-    return () => ctx.revert()
-  }, [])
+    if (!drawerOpen) return undefined
+    document.body.style.overflow = 'hidden'
+    window.__lenis?.stop()
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setDrawerOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = ''
+      window.__lenis?.start()
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [drawerOpen])
 
   useEffect(() => {
-    if (!booting) return
-    if (bootStep >= BOOT_SEQUENCE.length) return
+    if (!booting) return undefined
+    if (bootStep >= BOOT_SEQUENCE.length) return undefined
     const timer = setTimeout(() => {
       setBootStep((prev) => prev + 1)
     }, 240)
     return () => clearTimeout(timer)
   }, [booting, bootStep])
+
+  const scrollToSection = (id) => {
+    sounds.click()
+    const el = document.getElementById(id)
+    if (!el) return
+    if (window.__lenis) {
+      window.__lenis.scrollTo(el, { duration: 1.0 })
+    } else {
+      el.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
 
   const triggerBoot = () => {
     sounds.click()
@@ -148,41 +131,39 @@ export default function Hero() {
 
   return (
     <section
-      ref={sectionRef}
       id="hero"
-      className="relative min-h-screen flex items-center pt-28 pb-24 px-4 sm:px-6 overflow-hidden"
+      className="relative min-h-screen flex items-center pt-28 pb-24 px-4 sm:px-6 overflow-x-clip"
     >
       <div className="relative z-10 mx-auto max-w-6xl w-full grid lg:grid-cols-12 gap-8 items-end">
-        {/* Left Editorial Column */}
-        <div ref={leftRef} className="lg:col-span-8 space-y-8 animate-fade-up will-change-transform">
+        <div className="lg:col-span-8 min-w-0 space-y-8 animate-fade-up">
           <div className="flex flex-wrap items-center gap-3">
             <GlassSurface
               material="crystal"
-              className="inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-mono text-t-secondary"
+              className="inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-mono text-t-secondary max-w-full"
             >
-              <span className="relative flex h-2 w-2">
+              <span className="relative flex h-2 w-2 shrink-0">
                 <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
-              <span>{PROFILE.availability}</span>
+              <span className="truncate">{PROFILE.availability}</span>
             </GlassSurface>
-            <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-[0.22em] text-t-muted">
-              // {PROFILE.location}
+            <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-[0.2em] text-t-muted">
+              {PROFILE.location}
             </span>
           </div>
 
           <div className="space-y-4">
-            <div className="font-mono text-xs sm:text-sm uppercase tracking-[0.28em] text-t-muted font-semibold">
-              <ScrambleText text={`SANTHOSH N — ${PROFILE.handle}`} />
+            <div className="font-mono text-xs sm:text-sm uppercase tracking-[0.24em] text-t-muted font-semibold">
+              <ScrambleText text={`${PROFILE.name} — ${PROFILE.handle}`} />
             </div>
 
-            <h1 className="font-display text-5xl sm:text-7xl lg:text-[5.25rem] font-bold tracking-[-0.035em] leading-[0.95] text-t-primary">
-              Architecting{' '}
-              <span className="text-glass-gradient animate-gradient-text">
-                resilient
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.85rem] font-bold tracking-[-0.03em] leading-[1.02] text-t-primary">
+              Building reliable{' '}
+              <span className="text-glass-gradient">
+                Java &amp; AI
               </span>
               <br />
-              Java &amp; AI systems.
+              backend systems.
             </h1>
 
             <div className="flex items-center gap-3 text-lg sm:text-2xl font-medium text-t-secondary pt-1">
@@ -200,45 +181,49 @@ export default function Hero() {
           </p>
 
           <div className="flex flex-wrap items-center gap-3.5 pt-2">
-            <MagneticWrap strength={0.3}>
+            <MagneticWrap strength={0.25}>
               <a
                 href="#projects"
+                onClick={(e) => {
+                  e.preventDefault()
+                  scrollToSection('projects')
+                }}
                 data-cursor="EXPLORE"
-                className="btn-shine group inline-flex items-center gap-2.5 rounded-full bg-t-primary text-t-page px-7 py-4 text-sm font-semibold shadow-2xl transition-all duration-300 hover:scale-[1.04]"
+                className="btn-shine group inline-flex items-center gap-2.5 rounded-full bg-t-primary text-t-page px-7 py-4 text-sm font-semibold shadow-xl transition-transform duration-300 hover:scale-[1.03]"
               >
-                <span>Selected Works</span>
+                <span>View Projects</span>
                 <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </MagneticWrap>
 
-            <MagneticWrap strength={0.22}>
+            <MagneticWrap strength={0.2}>
               <button
                 type="button"
                 onClick={copyEmail}
                 data-cursor="COPY"
-                className="cursor-pointer focus:outline-none"
+                className="cursor-pointer focus:outline-none max-w-full"
               >
                 <GlassSurface
                   material="crystal"
                   sweep
-                  className="btn-shine inline-flex items-center gap-2 rounded-full px-6 py-4 text-sm font-medium text-t-primary transition-transform duration-200 hover:scale-[1.02]"
+                  className="btn-shine inline-flex items-center gap-2 rounded-full px-5 sm:px-6 py-4 text-sm font-medium text-t-primary transition-transform duration-200 hover:scale-[1.02] max-w-full"
                 >
                   {copied ? (
                     <>
-                      <Check className="w-4 h-4 text-emerald-500" />
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />
                       <span className="text-emerald-500 font-semibold">Email Copied</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-4 h-4 text-t-muted" />
-                      <span>{PROFILE.email}</span>
+                      <Copy className="w-4 h-4 text-t-muted shrink-0" />
+                      <span className="truncate">{PROFILE.email}</span>
                     </>
                   )}
                 </GlassSurface>
               </button>
             </MagneticWrap>
 
-            <MagneticWrap strength={0.22}>
+            <MagneticWrap strength={0.2}>
               <button
                 type="button"
                 onClick={() => {
@@ -260,22 +245,20 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Right Liquid Glass Stack Telemetry Card */}
         <div
-          ref={rightRef}
-          className="lg:col-span-4 flex flex-col items-start lg:items-end justify-end gap-4 animate-fade-up will-change-transform"
-          style={{ animationDelay: '160ms' }}
+          className="lg:col-span-4 min-w-0 flex flex-col items-start lg:items-end justify-end gap-4 animate-fade-up"
+          style={{ animationDelay: '120ms' }}
         >
           <GlassSurface
             material="liquid"
             sweep
             borderBeam
-            className="w-full max-w-xs rounded-3xl p-5 space-y-4"
+            className="w-full max-w-sm lg:max-w-xs rounded-3xl p-5 space-y-4"
           >
             <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-widest text-t-muted">
               <span className="inline-flex items-center gap-1.5 text-t-primary font-semibold">
                 <Layers className="w-3.5 h-3.5" />
-                Stack Telemetry
+                Core Stack
               </span>
               <span>2026</span>
             </div>
@@ -291,7 +274,7 @@ export default function Hero() {
                   key={row.k}
                   className="flex items-center justify-between gap-3 py-1.5 border-b border-t-subtle last:border-b-0"
                 >
-                  <span className="text-t-muted">{row.k}</span>
+                  <span className="text-t-muted shrink-0">{row.k}</span>
                   <span className="text-t-primary font-medium text-right">{row.v}</span>
                 </div>
               ))}
@@ -333,17 +316,19 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Scroll Hint */}
       <a
-        href="#materials"
-        aria-label="Scroll to Optical Material System"
-        className="hidden sm:flex absolute bottom-7 left-1/2 -translate-x-1/2 items-center gap-2 text-[11px] font-mono uppercase tracking-[0.25em] text-t-muted hover:text-t-primary transition-colors"
+        href="#about"
+        onClick={(e) => {
+          e.preventDefault()
+          scrollToSection('about')
+        }}
+        aria-label="Scroll to About section"
+        className="hidden sm:flex absolute bottom-7 left-1/2 -translate-x-1/2 items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-t-muted hover:text-t-primary transition-colors"
       >
-        <span>Scroll to explore</span>
+        <span>Scroll down</span>
         <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
       </a>
 
-      {/* Interactive Developer.java & Spring Boot Runner Modal Drawer */}
       <AnimatePresence>
         {drawerOpen && (
           <motion.div
@@ -355,24 +340,25 @@ export default function Hero() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={() => setDrawerOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 24 }}
+              initial={{ opacity: 0, scale: 0.94, y: 18 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.93, y: 16 }}
-              transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 25 }}
               onClick={(e) => e.stopPropagation()}
-              className="border-beam-card w-full max-w-2xl rounded-3xl bg-[#09090c] border border-white/15 shadow-2xl overflow-hidden"
+              data-lenis-prevent="true"
+              className="border-beam-card w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-[#09090c] border border-white/15 shadow-2xl overflow-hidden"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-white/10 bg-white/[0.03]">
-                <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-white/10 bg-white/[0.03] shrink-0">
+                <div className="hidden sm:flex items-center gap-2 shrink-0">
                   <span className="h-3 w-3 rounded-full bg-zinc-600" />
                   <span className="h-3 w-3 rounded-full bg-zinc-500" />
                   <span className="h-3 w-3 rounded-full bg-zinc-300" />
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-wrap">
                   {CODE_TABS.map((tab) => (
                     <button
                       key={tab.id}
@@ -381,7 +367,7 @@ export default function Hero() {
                         setBooting(false)
                         setActiveTab(tab.id)
                       }}
-                      className={`px-3 py-1 rounded-lg font-mono text-xs transition-all cursor-pointer ${
+                      className={`px-2 sm:px-3 py-1 rounded-lg font-mono text-[11px] sm:text-xs whitespace-nowrap transition-all cursor-pointer ${
                         activeTab === tab.id
                           ? 'bg-white text-zinc-950 font-semibold'
                           : 'text-zinc-400 hover:text-white'
@@ -393,7 +379,7 @@ export default function Hero() {
                   <button
                     type="button"
                     onClick={triggerBoot}
-                    className="inline-flex items-center gap-1 rounded-lg bg-white/10 border border-white/25 px-3 py-1 text-xs font-mono text-white hover:bg-white/20 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-white/10 border border-white/25 px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-mono text-white hover:bg-white/20 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Play className="w-3 h-3 fill-current" />
                     <span>Run</span>
@@ -404,25 +390,25 @@ export default function Hero() {
                   type="button"
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Close code console"
-                  className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 cursor-pointer"
+                  className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-6 font-mono text-xs sm:text-sm space-y-2.5 min-h-[260px]">
+              <div className="p-5 sm:p-6 font-mono text-xs sm:text-sm space-y-2.5 min-h-[240px] overflow-y-auto">
                 {currentLines.map((line) => (
                   <div
                     key={`${activeTab}-${line.num}`}
-                    className="flex items-start gap-4 animate-fade-up"
+                    className="flex items-start gap-3 sm:gap-4 animate-fade-up"
                   >
-                    <span className="select-none text-zinc-600">{line.num}</span>
-                    <span className={`${line.color} break-words`}>{line.content}</span>
+                    <span className="select-none text-zinc-600 shrink-0">{line.num}</span>
+                    <span className={`${line.color} break-all sm:break-words`}>{line.content}</span>
                   </div>
                 ))}
                 {activeTab === 'boot' && bootStep >= BOOT_SEQUENCE.length && (
                   <div className="pt-2 flex items-center gap-2 text-xs text-emerald-400 animate-pulse">
-                    <Terminal className="w-3.5 h-3.5" />
+                    <Terminal className="w-3.5 h-3.5 shrink-0" />
                     <span>Listening on :8080 — Ready for requests</span>
                   </div>
                 )}

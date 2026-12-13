@@ -6,64 +6,44 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-@property --beam-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@property --fresnel-angle {
-  syntax: "<angle>";
-  initial-value: 132deg;
-  inherits: false;
-}
-
 :root {
   --bg-page: #dce2ee;
-  --bg-surface: rgba(248, 250, 254, 0.78);
+  --bg-surface: rgba(248, 250, 254, 0.86);
   --bg-chip: rgba(56, 62, 78, 0.075);
   --bg-chip-hover: rgba(56, 62, 78, 0.14);
-  --bg-input: rgba(255, 255, 255, 0.84);
+  --bg-input: rgba(255, 255, 255, 0.86);
   --border-subtle: rgba(56, 62, 78, 0.14);
   --border-strong: rgba(56, 62, 78, 0.30);
   --text-primary: #181c28;
   --text-secondary: #383e4e;
   --text-muted: #5a6378;
-  --text-accent-cyan: #1e2433;
-  --text-accent-indigo: #383e4e;
-  --text-accent-fuchsia: #484860;
   --glass-bg: linear-gradient(
     140deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(226, 233, 245, 0.44) 100%
+    rgba(255, 255, 255, 0.74) 0%,
+    rgba(226, 233, 245, 0.46) 100%
   );
-  --glass-shadow: 0 20px 44px rgba(56, 62, 78, 0.11), inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
-  --studio-mx: 50%;
-  --studio-my: 42%;
+  --glass-shadow: 0 18px 40px rgba(56, 62, 78, 0.10), inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
   color-scheme: light;
 }
 
 html[data-theme="dark"] {
   --bg-page: #050507;
-  --bg-surface: rgba(12, 13, 17, 0.76);
-  --bg-chip: rgba(255, 255, 255, 0.05);
-  --bg-chip-hover: rgba(255, 255, 255, 0.11);
+  --bg-surface: rgba(12, 13, 17, 0.86);
+  --bg-chip: rgba(255, 255, 255, 0.055);
+  --bg-chip-hover: rgba(255, 255, 255, 0.12);
   --bg-input: rgba(255, 255, 255, 0.04);
   --border-subtle: rgba(255, 255, 255, 0.11);
   --border-strong: rgba(255, 255, 255, 0.28);
   --text-primary: #fafafa;
   --text-secondary: #d4d4d8;
   --text-muted: #a1a1aa;
-  --text-accent-cyan: #f4f4f5;
-  --text-accent-indigo: #e4e4e7;
-  --text-accent-fuchsia: #d4d4d8;
   --glass-bg: linear-gradient(
     142deg,
     rgba(255, 255, 255, 0.075) 0%,
     rgba(255, 255, 255, 0.016) 55%,
     rgba(255, 255, 255, 0.04) 100%
   );
-  --glass-shadow: 0 26px 60px rgba(0, 0, 0, 0.66), inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 1px rgba(255, 255, 255, 0.07);
+  --glass-shadow: 0 22px 52px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 1px rgba(255, 255, 255, 0.07);
   color-scheme: dark;
 }
 
@@ -72,7 +52,7 @@ html[data-theme="dark"] {
     font-family: var(--font-sans);
     background-color: var(--bg-page);
     color: var(--text-primary);
-    transition: background-color 0.35s ease, color 0.35s ease;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -80,13 +60,9 @@ html[data-theme="dark"] {
   }
 }
 
-/* Semantic Theme Utilities */
 .text-t-primary { color: var(--text-primary); }
 .text-t-secondary { color: var(--text-secondary); }
 .text-t-muted { color: var(--text-muted); }
-.text-t-cyan { color: var(--text-accent-cyan); }
-.text-t-indigo { color: var(--text-accent-indigo); }
-.text-t-fuchsia { color: var(--text-accent-fuchsia); }
 .bg-t-page { background-color: var(--bg-page); }
 .bg-t-surface { background-color: var(--bg-surface); }
 .bg-t-chip { background-color: var(--bg-chip); }
@@ -95,24 +71,14 @@ html[data-theme="dark"] {
 .border-t-subtle { border-color: var(--border-subtle); }
 .border-t-strong { border-color: var(--border-strong); }
 
-/* Adaptive Typography Gradient (Igloo Arctic Steel in Light Mode, Platinum in Dark Mode) */
 .text-glass-gradient {
-  background-image: linear-gradient(108deg, #181c28 0%, #383e4e 46%, #787890 100%);
+  background-image: linear-gradient(108deg, #181c28 0%, #383e4e 48%, #6d7790 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 html[data-theme="dark"] .text-glass-gradient {
   background-image: linear-gradient(105deg, #ffffff 0%, #e4e4e7 48%, #71717a 100%);
-}
-
-@keyframes beam-spin {
-  to { --beam-angle: 360deg; }
-}
-
-@keyframes gradient-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
 }
 
 @keyframes pulse-ring {
@@ -124,24 +90,17 @@ html[data-theme="dark"] .text-glass-gradient {
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.985);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 @keyframes beam-sweep {
   0% { transform: translateX(-125%) skewX(-22deg); }
   100% { transform: translateX(260%) skewX(-22deg); }
-}
-
-@keyframes glass-ambient-sweep {
-  0%, 60% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
-  72% { opacity: 0.35; }
-  88% { opacity: 0.28; }
-  100% { transform: translateX(250%) skewX(-24deg); opacity: 0; }
 }
 
 @keyframes orbit-spin {
@@ -156,19 +115,14 @@ html[data-theme="dark"] .text-glass-gradient {
   100% { top: 105%; opacity: 0; }
 }
 
-@keyframes sonar-ping {
-  0% { transform: scale(0.75); opacity: 0.6; }
-  100% { transform: scale(1.6); opacity: 0; }
+@keyframes marquee-left {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
-@keyframes eq-dance {
-  0%, 100% { transform: scaleY(0.28); }
-  50% { transform: scaleY(1); }
-}
-
-.animate-gradient-text {
-  background-size: 220% 220%;
-  animation: gradient-shift 6s ease infinite;
+@keyframes marquee-right {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 .animate-pulse-ring {
@@ -176,33 +130,75 @@ html[data-theme="dark"] .text-glass-gradient {
 }
 
 .animate-fade-up {
-  animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-orbit {
-  animation: orbit-spin 22s linear infinite;
+  animation: orbit-spin 24s linear infinite;
 }
 
 .animate-orbit-reverse {
-  animation: orbit-spin 16s linear infinite reverse;
-}
-
-.animate-sonar {
-  animation: sonar-ping 2.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation: orbit-spin 18s linear infinite reverse;
 }
 
 .animate-timeline-pulse {
   animation: timeline-pulse 3.6s ease-in-out infinite;
 }
 
-/* ============================================================================
-   Photorealistic Apple-Inspired Optical Liquid Glass Engine Styles
-   ============================================================================ */
+.animate-marquee-left {
+  animation: marquee-left 34s linear infinite;
+}
 
+.animate-marquee-right {
+  animation: marquee-right 36s linear infinite;
+}
+
+/* Bidirectional GPU Scroll Reveals (safe for narrow mobile screens) */
+.reveal-block {
+  opacity: 0.01;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+@media (min-width: 768px) {
+  .reveal-block[data-reveal="left"] {
+    transform: translate3d(-32px, 10px, 0);
+  }
+  .reveal-block[data-reveal="right"] {
+    transform: translate3d(32px, 10px, 0);
+  }
+  .reveal-block[data-reveal="zoom"] {
+    transform: translate3d(0, 18px, 0) scale(0.975);
+  }
+}
+
+.reveal-block.reveal-visible,
+.reveal-block[data-reveal].reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-block,
+  .reveal-block[data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none;
+  }
+}
+
+/* Glass Surface Layering */
 .glass-surface {
   background: var(--gs-tint-dark, var(--glass-bg));
   box-shadow: var(--gs-shadow-dark, var(--glass-shadow));
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   contain: layout style;
   transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
@@ -210,10 +206,9 @@ html[data-theme="dark"] .text-glass-gradient {
 html:not([data-theme="dark"]) .glass-surface {
   background: var(--gs-tint-light, var(--glass-bg));
   box-shadow: var(--gs-shadow-light, var(--glass-shadow));
-  border: 1px solid rgba(56, 62, 78, 0.12);
+  border: 1px solid rgba(56, 62, 78, 0.13);
 }
 
-/* Ensure child content sits cleanly above optical overlays without breaking flex/grid layout */
 .glass-surface > *:not(.glass-layer) {
   position: relative;
   z-index: 5;
@@ -223,83 +218,6 @@ html:not([data-theme="dark"]) .glass-surface {
   z-index: 2;
 }
 
-/* Physical Fresnel Curved-Bevel Catchlight Edge */
-.glass-fresnel-rim {
-  padding: 1px;
-  opacity: var(--gs-fresnel-opacity, 0.52);
-  background: linear-gradient(
-    var(--fresnel-angle, 132deg),
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(255, 255, 255, 0.24) 24%,
-    rgba(255, 255, 255, 0.04) 52%,
-    rgba(255, 255, 255, 0.14) 82%,
-    rgba(255, 255, 255, 0.52) 100%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  transition: opacity 0.3s ease;
-}
-
-html:not([data-theme="dark"]) .glass-fresnel-rim {
-  background: linear-gradient(
-    var(--fresnel-angle, 132deg),
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(255, 255, 255, 0.55) 28%,
-    rgba(15, 23, 42, 0.08) 56%,
-    rgba(255, 255, 255, 0.72) 100%
-  );
-}
-
-/* Subtle Optical Chromatic Dispersion & Internal Edge Reflection */
-.glass-dispersion-rim {
-  padding: 1px;
-  opacity: 0.45;
-  background: linear-gradient(
-    140deg,
-    rgba(218, 235, 255, 0.42) 0%,
-    rgba(255, 255, 255, 0.06) 35%,
-    rgba(255, 236, 224, 0.16) 72%,
-    rgba(210, 232, 255, 0.38) 100%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-html:not([data-theme="dark"]) .glass-dispersion-rim {
-  opacity: 0.72;
-  background: linear-gradient(
-    140deg,
-    rgba(168, 206, 255, 0.55) 0%,
-    rgba(255, 255, 255, 0.22) 38%,
-    rgba(186, 198, 235, 0.45) 72%,
-    rgba(255, 255, 255, 0.85) 100%
-  );
-}
-
-/* Satin micro-etching texture for brushed glass */
-[data-glass-material="satin"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.24;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.03) 0px,
-    rgba(255, 255, 255, 0.03) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-}
-
-/* Subtle studio specular sweep — hover-only / light-weight so scroll stays 60-120fps */
 .glass-light-sweep {
   width: 48%;
   opacity: 0;
@@ -317,13 +235,6 @@ html:not([data-theme="dark"]) .glass-dispersion-rim {
   transform: translateX(250%) skewX(-24deg);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .glass-light-sweep {
-    display: none;
-  }
-}
-
-/* Real-life Chrome & Platinum Border Rim (Static 135deg bevel highlight — zero infinite main-thread repaints!) */
 .border-beam-card {
   position: relative;
 }
@@ -359,7 +270,6 @@ html:not([data-theme="dark"]) .border-beam-card::before {
   );
 }
 
-/* Shimmer beam button */
 .btn-shine {
   position: relative;
   overflow: hidden;
@@ -376,30 +286,27 @@ html:not([data-theme="dark"]) .border-beam-card::before {
     transparent
   );
   transform: translateX(-120%) skewX(-20deg);
-  transition: none;
 }
 .btn-shine:hover::after {
   animation: beam-sweep 0.85s ease forwards;
 }
 
-/* Legacy / Lightweight Glass Utility for small chips & HUD controls */
 .glass-panel {
   background: var(--glass-bg);
-  backdrop-filter: blur(14px) saturate(155%) contrast(106%);
-  -webkit-backdrop-filter: blur(14px) saturate(155%) contrast(106%);
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--glass-shadow);
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: var(--bg-page); }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #e4e4e7, #52525b);
+  background: linear-gradient(to bottom, #94a3b8, #475569);
   border-radius: 9999px;
 }
 
 html:focus-visible, :focus-visible {
-  outline: 2px solid #e4e4e7;
+  outline: 2px solid #475569;
   outline-offset: 2px;
 }

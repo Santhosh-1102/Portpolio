@@ -1,20 +1,23 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 
 export default function MagneticWrap({ children, strength = 0.28, className = '' }) {
   const ref = useRef(null)
-  const [offset, setOffset] = useState({ x: 0, y: 0 })
 
   const onMouseMove = (e) => {
     const el = ref.current
     if (!el) return
     const rect = el.getBoundingClientRect()
-    const dx = e.clientX - (rect.left + rect.width / 2)
-    const dy = e.clientY - (rect.top + rect.height / 2)
-    setOffset({ x: dx * strength, y: dy * strength })
+    const dx = (e.clientX - (rect.left + rect.width / 2)) * strength
+    const dy = (e.clientY - (rect.top + rect.height / 2)) * strength
+    el.style.transition = 'transform 60ms linear'
+    el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`
   }
 
   const onMouseLeave = () => {
-    setOffset({ x: 0, y: 0 })
+    const el = ref.current
+    if (!el) return
+    el.style.transition = 'transform 420ms cubic-bezier(0.16, 1, 0.3, 1)'
+    el.style.transform = 'translate3d(0px, 0px, 0)'
   }
 
   return (
@@ -22,13 +25,6 @@ export default function MagneticWrap({ children, strength = 0.28, className = ''
       ref={ref}
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
-      style={{
-        transform: `translate3d(${offset.x.toFixed(1)}px, ${offset.y.toFixed(1)}px, 0)`,
-        transition:
-          offset.x === 0 && offset.y === 0
-            ? 'transform 420ms cubic-bezier(0.16, 1, 0.3, 1)'
-            : 'transform 60ms linear',
-      }}
       className={`inline-block ${className}`}
     >
       {children}

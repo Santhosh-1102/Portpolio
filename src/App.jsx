@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import TechMarquee from './components/TechMarquee'
-import GlassMaterialLab from './components/GlassMaterialLab'
 import About from './components/About'
 import ArchitectureSection from './components/ArchitectureSection'
 import Projects from './components/Projects'
@@ -11,13 +10,11 @@ import Contact from './components/Contact'
 import Footer from './components/Footer'
 import StudioCursor from './components/StudioCursor'
 import CommandPalette from './components/CommandPalette'
-import BootSequence from './components/BootSequence'
-import CyberHud from './components/CyberHud'
 import SmoothScroll from './components/SmoothScroll'
 import WaypointRail from './components/WaypointRail'
 import { StudioBackdropCanvas } from './glass'
 
-const SECTION_IDS = ['hero', 'materials', 'about', 'architecture', 'projects', 'experience', 'contact']
+const SECTION_IDS = ['hero', 'about', 'architecture', 'projects', 'experience', 'contact']
 
 function getInitialTheme() {
   try {
@@ -32,7 +29,6 @@ function getInitialTheme() {
 export default function App() {
   const [activeSection, setActiveSection] = useState('hero')
   const [paletteOpen, setPaletteOpen] = useState(false)
-  const [bootDone, setBootDone] = useState(false)
   const [theme, setTheme] = useState(getInitialTheme)
 
   useEffect(() => {
@@ -79,19 +75,11 @@ export default function App() {
 
   return (
     <SmoothScroll>
-      <div className="relative min-h-screen bg-t-page text-t-primary overflow-x-hidden transition-colors duration-300">
-        {!bootDone && <BootSequence onComplete={() => setBootDone(true)} />}
-
-        {/* Full-Screen WebGL 2.0 / GLSL ES 3.0 Photorealistic Architectural Glass Backdrop */}
+      <div className="relative min-h-screen bg-t-page text-t-primary overflow-x-clip transition-colors duration-300">
         <StudioBackdropCanvas theme={theme} />
-
-        {/* Fluid Glass Studio Cursor */}
         <StudioCursor />
-
-        {/* Right Scroll Waypoint Rail */}
         <WaypointRail activeSection={activeSection} />
 
-        {/* Content */}
         <div className="relative z-10">
           <Navbar
             activeSection={activeSection}
@@ -102,7 +90,6 @@ export default function App() {
           <main>
             <Hero />
             <TechMarquee />
-            <GlassMaterialLab theme={theme} />
             <About />
             <ArchitectureSection />
             <Projects />
@@ -112,10 +99,6 @@ export default function App() {
           <Footer />
         </div>
 
-        {/* Bottom-Left Optical Telemetry HUD */}
-        <CyberHud activeSection={activeSection} />
-
-        {/* Ctrl+K Developer Command Palette */}
         <CommandPalette
           open={paletteOpen}
           onClose={() => setPaletteOpen(false)}

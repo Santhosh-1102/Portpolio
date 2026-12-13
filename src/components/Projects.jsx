@@ -12,7 +12,6 @@ import { GlassSurface } from '../glass'
 import ProjectModal from './ProjectModal'
 import { Reveal } from './Reveal'
 import TiltCard from './TiltCard'
-import ScrambleText from './ScrambleText'
 import { sounds } from '../lib/audio'
 
 const PLATE_MATERIALS = ['liquid', 'optical', 'smoked', 'crystal', 'frosted', 'satin']
@@ -27,23 +26,22 @@ export default function Projects() {
   }, [selectedCategory])
 
   return (
-    <section id="projects" className="relative py-28 sm:py-40 px-4 sm:px-6 overflow-hidden">
+    <section id="projects" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-x-clip">
       <div className="mx-auto max-w-6xl">
-        {/* Section Header + Category Glass Filter */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-20">
-          <Reveal direction="left" className="max-w-2xl">
-            <span className="inline-block font-mono text-xs uppercase tracking-[0.24em] text-t-muted font-semibold mb-3">
-              <ScrambleText text="04 // Selected Works" />
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 sm:mb-20">
+          <Reveal direction="left" className="max-w-2xl min-w-0">
+            <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-t-muted font-semibold mb-3">
+              03 · Projects
             </span>
-            <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-t-primary tracking-tight leading-[1.05]">
-              Projects engineered for{' '}
+            <h2 className="font-display text-3xl sm:text-5xl font-bold text-t-primary tracking-tight leading-[1.08]">
+              Recent projects and{' '}
               <span className="text-glass-gradient">
-                reliability &amp; scale.
+                backend systems.
               </span>
             </h2>
           </Reveal>
 
-          <Reveal direction="right">
+          <Reveal direction="right" className="min-w-0">
             <GlassSurface
               material="crystal"
               role="tablist"
@@ -61,7 +59,7 @@ export default function Projects() {
                       sounds.click()
                       setSelectedCategory(category)
                     }}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all duration-200 cursor-pointer ${
+                    className={`px-3 sm:px-3.5 py-2 rounded-xl text-xs font-medium transition-all duration-200 cursor-pointer ${
                       active
                         ? 'bg-t-primary text-t-page shadow-md font-semibold'
                         : 'text-t-secondary hover:text-t-primary hover:bg-t-chip'
@@ -75,8 +73,7 @@ export default function Projects() {
           </Reveal>
         </div>
 
-        {/* Expanded Vertical Alternating Showcase Rows (increases page depth & left/right scroll choreography) */}
-        <div className="space-y-16 sm:space-y-24">
+        <div className="space-y-14 sm:space-y-24">
           {filteredProjects.map((project, idx) => {
             const isEven = idx % 2 === 0
             const plateMaterial = PLATE_MATERIALS[idx % PLATE_MATERIALS.length]
@@ -86,37 +83,42 @@ export default function Projects() {
                 key={`${selectedCategory}-${project.id}`}
                 className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center"
               >
-                {/* Left / Right Alternating Optical Project Plate */}
                 <Reveal
                   direction={isEven ? 'left' : 'right'}
-                  className={`lg:col-span-6 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}
+                  className={`lg:col-span-6 min-w-0 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}
                 >
                   <TiltCard maxTilt={5} glowColor="rgba(255, 255, 255, 0.16)" className="rounded-3xl">
                     <article
+                      role="button"
+                      tabIndex={0}
                       onClick={() => setActiveProject(project)}
-                      data-cursor="INSPECT ↗"
-                      className="cursor-pointer group"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          setActiveProject(project)
+                        }
+                      }}
+                      data-cursor="OPEN"
+                      className="cursor-pointer group focus:outline-none rounded-3xl"
                     >
                       <GlassSurface
                         material={plateMaterial}
                         sweep={idx === 0 || idx === 1}
                         borderBeam={project.featured}
-                        className="rounded-3xl p-6 sm:p-8 space-y-6"
+                        className="rounded-3xl p-5 sm:p-8 space-y-5 sm:space-y-6 w-full"
                       >
-                        {/* Top Optical Header Bar */}
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="rounded-full bg-t-chip border border-t-subtle px-3.5 py-1 text-xs font-mono text-t-primary">
-                            {String(idx + 1).padStart(2, '0')} // {project.category}
+                          <span className="rounded-full bg-t-chip border border-t-subtle px-3 py-1 text-xs font-mono text-t-primary">
+                            {String(idx + 1).padStart(2, '0')} · {project.category}
                           </span>
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-t-chip border border-t-subtle px-3.5 py-1 text-xs font-semibold text-t-primary">
-                            <Sparkles className="w-3.5 h-3.5" />
-                            {project.metric}
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-t-chip border border-t-subtle px-3 py-1 text-xs font-semibold text-t-primary">
+                            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                            <span>{project.metric}</span>
                           </span>
                         </div>
 
-                        {/* Inner Non-Backdrop Specimen Card (avoids double nested backdrop-filter GPU pass) */}
-                        <div className="rounded-2xl bg-t-surface/75 border border-t-subtle p-5 sm:p-6 space-y-4">
-                          <div className="flex items-center justify-between">
+                        <div className="rounded-2xl bg-t-surface/75 border border-t-subtle p-4 sm:p-6 space-y-4">
+                          <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5">
                               <span className="h-2.5 w-2.5 rounded-full bg-t-muted/50" />
                               <span className="h-2.5 w-2.5 rounded-full bg-t-muted/75" />
@@ -127,8 +129,8 @@ export default function Projects() {
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="flex items-center justify-between gap-2 min-w-0">
+                            <div className="flex items-center gap-2 min-w-0">
                               <FolderGit2 className="w-4 h-4 text-t-secondary shrink-0" />
                               <span className="font-mono text-xs sm:text-sm text-t-primary truncate">
                                 github.com/Santhosh-1102/{project.id}
@@ -154,10 +156,9 @@ export default function Projects() {
                           </div>
                         </div>
 
-                        {/* Action Bar */}
-                        <div className="flex items-center justify-between pt-1">
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                           <span className="font-mono text-xs font-semibold text-t-primary group-hover:underline">
-                            Open Full Case Study ↗
+                            Read Project Details ↗
                           </span>
                           <div
                             className="flex items-center gap-2"
@@ -171,7 +172,7 @@ export default function Projects() {
                               className="inline-flex items-center gap-1.5 rounded-xl bg-t-chip border border-t-subtle px-3 py-1.5 text-xs font-mono text-t-secondary hover:text-t-primary hover:border-t-strong transition-colors"
                             >
                               <Github className="w-3.5 h-3.5" />
-                              <span>Source</span>
+                              <span>GitHub</span>
                             </a>
                             {project.liveUrl && (
                               <a
@@ -192,17 +193,16 @@ export default function Projects() {
                   </TiltCard>
                 </Reveal>
 
-                {/* Opposite Column: Full Engineering Brief & Impact */}
                 <Reveal
                   direction={isEven ? 'right' : 'left'}
-                  className={`lg:col-span-6 ${isEven ? 'lg:order-2' : 'lg:order-1'}`}
+                  className={`lg:col-span-6 min-w-0 ${isEven ? 'lg:order-2' : 'lg:order-1'}`}
                 >
                   <GlassSurface
                     material="frosted"
-                    className="rounded-3xl p-7 sm:p-9 space-y-5"
+                    className="rounded-3xl p-6 sm:p-9 space-y-5 w-full"
                   >
                     <div>
-                      <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-t-muted mb-2">
+                      <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-t-muted mb-2">
                         {project.subtitle}
                       </div>
                       <h3 className="font-display text-2xl sm:text-3xl font-bold text-t-primary tracking-tight">
@@ -214,7 +214,7 @@ export default function Projects() {
                       {project.summary}
                     </p>
 
-                    <div className="space-y-2.5 pt-2">
+                    <div className="space-y-2.5 pt-1">
                       {project.impact.map((bullet) => (
                         <div key={bullet} className="flex items-start gap-2.5 text-xs sm:text-sm text-t-secondary">
                           <CheckCircle2 className="w-4 h-4 text-t-primary shrink-0 mt-0.5" />
@@ -232,11 +232,11 @@ export default function Projects() {
                         }}
                         className="btn-shine inline-flex items-center gap-2 rounded-xl bg-t-primary text-t-page px-5 py-2.5 text-xs sm:text-sm font-semibold shadow-lg hover:scale-[1.02] transition-transform cursor-pointer"
                       >
-                        <span>Inspect Architecture &amp; Impact</span>
+                        <span>View Details</span>
                         <ArrowUpRight className="w-4 h-4" />
                       </button>
                       <span className="font-mono text-xs text-t-muted">
-                        Material: {plateMaterial}
+                        {project.year}
                       </span>
                     </div>
                   </GlassSurface>

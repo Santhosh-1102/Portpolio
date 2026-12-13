@@ -32,16 +32,19 @@ function createProgram(gl, vsSource, fsSource) {
 }
 
 /**
- * Full-screen WebGL 2.0 / GLSL ES 3.0 Igloo Glacial Crystal Backdrop.
- * Capped at 1.0 DPR + dynamic scaling so scroll/pointer interaction runs effortlessly at 60-120fps.
+ * Renders the Igloo-inspired icy crystal WebGL 2.0 background.
+ * Uses activity-driven rendering (animates smoothly on pointer/scroll/theme changes,
+ * then settles idle so Chromium doesn't endlessly re-blur backdrop cards).
  */
 export default function StudioBackdropCanvas({ theme = 'light' }) {
   const canvasRef = useRef(null)
   const themeTargetRef = useRef(theme === 'light' ? 1 : 0)
+  const wakeRef = useRef(null)
   const [fallbackMode, setFallbackMode] = useState(false)
 
   useEffect(() => {
     themeTargetRef.current = theme === 'light' ? 1 : 0
+    if (wakeRef.current) wakeRef.current()
   }, [theme])
 
   useEffect(() => {
@@ -79,15 +82,13 @@ export default function StudioBackdropCanvas({ theme = 'light' }) {
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    let qualityScale = 0.85
     let targetWidth = 1
     let targetHeight = 1
 
     const updateViewport = () => {
-      // Soft atmospheric optical backdrop looks identical at <= 1.0 DPR while saving up to 75% fragment pixels
-      const effectiveDpr = Math.max(0.6, Math.min(window.devicePixelRatio || 1, 1.0) * qualityScale)
-      targetWidth = Math.max(1, Math.floor(window.innerWidth * effectiveDpr))
-      targetHeight = Math.max(1, Math.floor(window.innerHeight * effectiveDpr))
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.0) * 0.85
+      targetWidth = Math.max(1, Math.floor(window.innerWidth * dpr))
+      targetHeight = Math.max(1, Math.floor(window.innerHeight * dpr))
       if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
         canvas.width = targetWidth
         canvas.height = targetHeight
@@ -101,45 +102,17 @@ export default function StudioBackdropCanvas({ theme = 'light' }) {
     const scrollState = { current: 0, target: 0 }
     let lightModeCurrent = themeTargetRef.current
 
-    const onPointerMove = (e) => {
-      mouse.tx = e.clientX / Math.max(1, window.innerWidth)
-      mouse.ty = 1.0 - e.clientY / Math.max(1, window.innerHeight)
-    }
-
-    const onScroll = () => {
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight
-      scrollState.target = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0
-    }
-
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', updateViewport, { passive: true })
-    onScroll()
-
     let rafId = 0
+    let activeUntil = performance.now() + 900
     const startTime = performance.now()
-    let lastFrameTime = startTime
-    let slowFrames = 0
 
     const drawFrame = (now) => {
-      const dt = now - lastFrameTime
-      lastFrameTime = now
+      rafId = 0
 
-      if (!reducedMotion && dt > 24 && qualityScale > 0.55) {
-        slowFrames += 1
-        if (slowFrames >= 6) {
-          qualityScale = Math.max(0.55, qualityScale - 0.15)
-          slowFrames = 0
-          updateViewport()
-        }
-      } else {
-        slowFrames = Math.max(0, slowFrames - 1)
-      }
-
-      mouse.x += (mouse.tx - mouse.x) * 0.08
-      mouse.y += (mouse.ty - mouse.y) * 0.08
-      scrollState.current += (scrollState.target - scrollState.current) * 0.12
-      lightModeCurrent += (themeTargetRef.current - lightModeCurrent) * 0.12
+      mouse.x += (mouse.tx - mouse.x) * 0.1
+      mouse.y += (mouse.ty - mouse.y) * 0.1
+      scrollState.current += (scrollState.target - scrollState.current) * 0.15
+      lightModeCurrent += (themeTargetRef.current - lightModeCurrent) * 0.14
 
       const elapsed = reducedMotion ? 1.5 : (now - startTime) * 0.001
 
@@ -152,18 +125,54 @@ export default function StudioBackdropCanvas({ theme = 'light' }) {
       gl.uniform1f(uLightMode, lightModeCurrent)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
 
-      if (!reducedMotion) {
+      const needsMoreSmoothing =
+        Math.abs(mouse.tx - mouse.x) > 0.002 ||
+        Math.abs(mouse.ty - mouse.y) > 0.002 ||
+        Math.abs(scrollState.target - scrollState.current) > 0.001 ||
+        Math.abs(themeTargetRef.current - lightModeCurrent) > 0.01
+
+      if (!reducedMotion && (now < activeUntil || needsMoreSmoothing)) {
         rafId = requestAnimationFrame(drawFrame)
       }
     }
 
-    rafId = requestAnimationFrame(drawFrame)
+    const wake = (duration = 700) => {
+      activeUntil = Math.max(activeUntil, performance.now() + duration)
+      if (!rafId) {
+        rafId = requestAnimationFrame(drawFrame)
+      }
+    }
+    wakeRef.current = () => wake(700)
+
+    const onPointerMove = (e) => {
+      mouse.tx = e.clientX / Math.max(1, window.innerWidth)
+      mouse.ty = 1.0 - e.clientY / Math.max(1, window.innerHeight)
+      wake(500)
+    }
+
+    const onScroll = () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight
+      scrollState.target = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0
+      wake(500)
+    }
+
+    const onResize = () => {
+      updateViewport()
+      wake(400)
+    }
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize, { passive: true })
+    onScroll()
+    wake(600)
 
     return () => {
-      cancelAnimationFrame(rafId)
+      wakeRef.current = null
+      if (rafId) cancelAnimationFrame(rafId)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', updateViewport)
+      window.removeEventListener('resize', onResize)
       gl.deleteVertexArray(vao)
       gl.deleteProgram(program)
     }

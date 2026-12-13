@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import Lenis from 'lenis'
-import { gsap, ScrollTrigger } from '../lib/gsap'
 
 export default function SmoothScroll({ children }) {
   useEffect(() => {
@@ -9,29 +8,24 @@ export default function SmoothScroll({ children }) {
     }
 
     const lenis = new Lenis({
-      lerp: 0.078,
+      lerp: 0.1,
       smoothWheel: true,
-      wheelMultiplier: 0.92,
+      wheelMultiplier: 0.95,
       smoothTouch: false,
     })
 
     window.__lenis = lenis
-    lenis.on('scroll', ScrollTrigger.update)
 
-    const tick = (time) => {
-      lenis.raf(time * 1000)
+    let rafId = 0
+    const raf = (time) => {
+      lenis.raf(time)
+      rafId = requestAnimationFrame(raf)
     }
-
-    gsap.ticker.add(tick)
-    gsap.ticker.lagSmoothing(0)
-
-    const onResize = () => ScrollTrigger.refresh()
-    window.addEventListener('resize', onResize)
+    rafId = requestAnimationFrame(raf)
 
     return () => {
       delete window.__lenis
-      window.removeEventListener('resize', onResize)
-      gsap.ticker.remove(tick)
+      if (rafId) cancelAnimationFrame(rafId)
       lenis.destroy()
     }
   }, [])

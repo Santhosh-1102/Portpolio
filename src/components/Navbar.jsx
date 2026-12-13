@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion, useScroll, useSpring } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Menu, X, ArrowUpRight, Command, Moon, Sun } from 'lucide-react'
 import { PROFILE } from '../data/portfolioData'
 import { GlassSurface } from '../glass'
@@ -7,7 +7,6 @@ import SoundManager from './SoundManager'
 import { sounds } from '../lib/audio'
 
 const NAV_ITEMS = [
-  { id: 'materials', label: 'Glass Lab' },
   { id: 'about', label: 'About' },
   { id: 'architecture', label: 'Architecture' },
   { id: 'projects', label: 'Projects' },
@@ -23,19 +22,24 @@ export default function Navbar({
 }) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-
-  const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 140,
-    damping: 26,
-    restDelta: 0.001,
-  })
+  const [scrollProgress, setScrollProgress] = useState(0)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24)
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight
+      setScrollProgress(docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0)
+    }
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setMobileOpen(false)
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize, { passive: true })
     onScroll()
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onResize)
+    }
   }, [])
 
   const handleNavClick = (id) => {
@@ -44,7 +48,7 @@ export default function Navbar({
     const el = document.getElementById(id)
     if (!el) return
     if (window.__lenis) {
-      window.__lenis.scrollTo(el, { duration: 1.2 })
+      window.__lenis.scrollTo(el, { duration: 1.0 })
     } else {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
@@ -52,11 +56,10 @@ export default function Navbar({
 
   return (
     <header className="fixed top-0 inset-x-0 z-40 pointer-events-none">
-      {/* Top Platinum Glass Scroll Progress Bar */}
-      <div className="h-[2.5px] w-full bg-t-chip overflow-hidden">
-        <motion.div
-          className="h-full origin-left bg-gradient-to-r from-zinc-400 via-white to-zinc-300"
-          style={{ scaleX }}
+      <div className="h-[2px] w-full bg-t-chip overflow-hidden">
+        <div
+          className="h-full origin-left bg-t-primary/70 transition-transform duration-100 ease-out"
+          style={{ transform: `scaleX(${scrollProgress})` }}
         />
       </div>
 
@@ -65,35 +68,32 @@ export default function Navbar({
           material={scrolled ? 'liquid' : 'crystal'}
           interactive={scrolled}
           className={`mx-auto max-w-6xl pointer-events-auto transition-all duration-300 rounded-2xl ${
-            scrolled
-              ? 'px-4 sm:px-6 py-3'
-              : 'px-3 sm:px-5 py-2.5'
+            scrolled ? 'px-4 sm:px-6 py-3' : 'px-3 sm:px-5 py-2.5'
           }`}
         >
           <div className="flex items-center justify-between gap-3">
-            {/* Logo */}
             <a
               href="#hero"
               onClick={(e) => {
                 e.preventDefault()
                 sounds.click()
+                setMobileOpen(false)
                 if (window.__lenis) {
-                  window.__lenis.scrollTo(0, { duration: 1.2 })
+                  window.__lenis.scrollTo(0, { duration: 1.0 })
                 } else {
                   window.scrollTo({ top: 0, behavior: 'smooth' })
                 }
               }}
-              className="group flex items-center gap-2.5 focus:outline-none"
+              className="group flex items-center gap-2.5 focus:outline-none min-w-0"
             >
-              <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-t-primary border border-t-subtle text-sm font-bold text-t-page shadow-lg transition-all duration-300 group-hover:scale-105">
+              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-t-primary border border-t-subtle text-sm font-bold text-t-page shadow-md transition-transform duration-300 group-hover:scale-105">
                 {PROFILE.initials}
               </span>
-              <span className="font-display text-base sm:text-lg font-semibold tracking-tight text-t-primary transition-colors">
+              <span className="font-display text-base sm:text-lg font-semibold tracking-tight text-t-primary truncate">
                 {PROFILE.name}
               </span>
             </a>
 
-            {/* Desktop Navigation */}
             <nav
               aria-label="Primary"
               className="hidden lg:flex items-center gap-1 rounded-full bg-t-chip p-1 border border-t-subtle"
@@ -122,7 +122,6 @@ export default function Navbar({
               })}
             </nav>
 
-            {/* Desktop Controls */}
             <div className="hidden lg:flex items-center gap-2">
               <button
                 type="button"
@@ -158,15 +157,14 @@ export default function Navbar({
 
               <button
                 onClick={() => handleNavClick('contact')}
-                className="btn-shine group inline-flex items-center gap-1 rounded-xl bg-t-primary text-t-page px-3.5 py-2 text-sm font-semibold shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer"
+                className="btn-shine group inline-flex items-center gap-1 rounded-xl bg-t-primary text-t-page px-3.5 py-2 text-sm font-semibold shadow-lg transition-transform duration-300 hover:scale-105 cursor-pointer"
               >
                 <span>Let&apos;s Talk</span>
                 <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
             </div>
 
-            {/* Mobile Controls */}
-            <div className="flex lg:hidden items-center gap-1.5">
+            <div className="flex lg:hidden items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={onToggleTheme}
@@ -192,9 +190,8 @@ export default function Navbar({
             </div>
           </div>
 
-          {/* Mobile Drawer */}
           {mobileOpen && (
-            <div className="lg:hidden mt-3 pt-3 border-t border-t-subtle flex flex-col gap-1.5 bg-t-surface rounded-2xl p-3 shadow-lg">
+            <div className="lg:hidden mt-3 pt-3 border-t border-t-subtle flex flex-col gap-1.5 bg-t-surface rounded-2xl p-3 shadow-lg max-h-[75vh] overflow-y-auto">
               {NAV_ITEMS.map((item) => {
                 const isActive = activeSection === item.id
                 return (
@@ -220,7 +217,7 @@ export default function Navbar({
                 className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-mono text-t-primary hover:bg-t-chip cursor-pointer flex items-center gap-2"
               >
                 <Command className="w-4 h-4" />
-                <span>Command Palette (Ctrl+K)</span>
+                <span>Quick Search (Ctrl+K)</span>
               </button>
               <button
                 onClick={() => handleNavClick('contact')}

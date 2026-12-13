@@ -80,22 +80,22 @@ export const ARCHITECTURE_SYSTEMS = [
       'End-to-end IT Service Management architecture combining Spring Security 6, Redis OTP caching, Gemini multimodal troubleshooting, and pgvector HNSW retrieval.',
     layers: [
       {
-        stage: '01 // Edge & Auth',
+        stage: '01 · Edge & Auth',
         tech: 'Spring Security 6 • JWT • Redis 7',
         detail: 'Stateless JWT issuance, BCrypt credentials, 3-role RBAC & 5-minute TTL E.164 phone OTP verification.',
       },
       {
-        stage: '02 // Ticket State Engine',
+        stage: '02 · Ticket State Engine',
         tech: 'Spring Boot 3 • /api/v1 REST • SLA',
         detail: 'Deterministic Open → Closed state machine, audit history, paginated filters & 2–48h priority SLA timers.',
       },
       {
-        stage: '03 // Multimodal AI & RAG',
+        stage: '03 · Multimodal AI & RAG',
         tech: 'Gemini API • Apache Tika • pgvector',
         detail: 'Screenshot troubleshooting + document ingestion chunking with HNSW vector & PostgreSQL full-text hybrid search.',
       },
       {
-        stage: '04 // Quality & Cloud',
+        stage: '04 · Quality & Cloud',
         tech: 'JUnit 5 • Mockito • Docker • Render',
         detail: 'Automated security, SLA & AI logic test suite packaged in multi-stage Docker containers.',
       },
@@ -109,22 +109,22 @@ export const ARCHITECTURE_SYSTEMS = [
       'Decoupled multi-service architecture separating Restaurant, Order, and Delivery domains with Feign communication, resilience patterns, and automated QA.',
     layers: [
       {
-        stage: '01 // Service Discovery',
+        stage: '01 · Service Discovery',
         tech: 'API Gateway • Eureka Registry',
         detail: 'Centralized request routing and dynamic instance lookup across independent Spring Boot services.',
       },
       {
-        stage: '02 // Domain Services',
+        stage: '02 · Domain Services',
         tech: 'Restaurant • Order • Delivery',
         detail: 'Three isolated Spring Boot backends communicating cleanly via OpenFeign clients and versioned REST contracts.',
       },
       {
-        stage: '03 // Event & Fault Tolerance',
+        stage: '03 · Events & Fault Tolerance',
         tech: 'Spring Kafka • Resilience4j • Spring Security',
         detail: 'Asynchronous delivery status streams, circuit breakers, and secured service-to-service endpoints.',
       },
       {
-        stage: '04 // Automated Regression',
+        stage: '04 · Automated Regression',
         tech: 'Selenium WebDriver • TestNG • Maven',
         detail: '40+ automated UI and integration test cases shortening manual regression cycles before release.',
       },
@@ -138,22 +138,22 @@ export const ARCHITECTURE_SYSTEMS = [
       'Full-stack Spring MVC platform managing catalog search, borrowing quotas, admin Chart.js telemetry, and automated Render PostgreSQL CI/CD.',
     layers: [
       {
-        stage: '01 // Presentation & Dashboards',
+        stage: '01 · Presentation & Dashboards',
         tech: 'Thymeleaf • Tailwind CSS • Chart.js',
         detail: 'Responsive student circulation portal paired with live Chart.js inventory and loan analytics for admins.',
       },
       {
-        stage: '02 // Role & CSRF Guard',
+        stage: '02 · Role & CSRF Guard',
         tech: 'Spring Security 6 • BCrypt • RBAC',
         detail: 'Strict boundary separation between ROLE_ADMIN and ROLE_STUDENT with CSRF protection across mutations.',
       },
       {
-        stage: '03 // Circulation Engine',
+        stage: '03 · Circulation Engine',
         tech: 'Spring MVC • Spring Data JPA • PostgreSQL',
         detail: 'One-click checkout, 14-day return countdowns, and per-student borrowing quotas across 24+ catalog titles.',
       },
       {
-        stage: '04 // CI/CD Packaging',
+        stage: '04 · CI/CD Packaging',
         tech: 'Multi-Stage Docker • GitHub • Render',
         detail: 'Automated GitHub deployments wired directly to Render web service and managed PostgreSQL.',
       },

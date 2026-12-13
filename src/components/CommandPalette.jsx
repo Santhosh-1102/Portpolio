@@ -29,34 +29,45 @@ export default function CommandPalette({
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
-    if (open) sounds.transition()
+    if (!open) {
+      setQuery('')
+      return undefined
+    }
+    sounds.transition()
+    document.body.style.overflow = 'hidden'
+    window.__lenis?.stop()
+
     const onKeyDown = (e) => {
-      if (e.key === 'Escape' && open) onClose()
+      if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = ''
+      window.__lenis?.start()
+      window.removeEventListener('keydown', onKeyDown)
+    }
   }, [open, onClose])
-
-  useEffect(() => {
-    if (!open) setQuery('')
-  }, [open])
 
   const items = useMemo(() => {
     const scrollTo = (id) => {
-      const el = document.getElementById(id)
-      if (!el) return
-      if (window.__lenis) {
-        window.__lenis.scrollTo(el, { duration: 1.2 })
-      } else {
-        el.scrollIntoView({ behavior: 'smooth' })
-      }
+      onClose()
+      requestAnimationFrame(() => {
+        const el = document.getElementById(id)
+        if (!el) return
+        if (window.__lenis) {
+          window.__lenis.start()
+          window.__lenis.scrollTo(el, { duration: 1.0 })
+        } else {
+          el.scrollIntoView({ behavior: 'smooth' })
+        }
+      })
     }
 
     const base = [
       {
         id: 'theme-toggle',
         group: 'Appearance',
-        label: theme === 'dark' ? 'Switch to Light Glass Mode' : 'Switch to Black Glass Mode',
+        label: theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode',
         hint: `Currently ${theme}`,
         icon: theme === 'dark' ? Sun : Moon,
         action: () => {
@@ -82,26 +93,12 @@ export default function CommandPalette({
         },
       },
       {
-        id: 'nav-materials',
-        group: 'Navigate',
-        label: 'Go to Optical Glass Material Lab',
-        hint: '#materials',
-        icon: Sparkles,
-        action: () => {
-          scrollTo('materials')
-          onClose()
-        },
-      },
-      {
         id: 'nav-about',
         group: 'Navigate',
-        label: 'Go to About & Pillars',
+        label: 'Go to About',
         hint: '#about',
         icon: Sparkles,
-        action: () => {
-          scrollTo('about')
-          onClose()
-        },
+        action: () => scrollTo('about'),
       },
       {
         id: 'nav-arch',
@@ -109,32 +106,23 @@ export default function CommandPalette({
         label: 'Go to System Architecture',
         hint: '#architecture',
         icon: Layers,
-        action: () => {
-          scrollTo('architecture')
-          onClose()
-        },
+        action: () => scrollTo('architecture'),
       },
       {
         id: 'nav-projects',
         group: 'Navigate',
-        label: 'Go to Projects Showcase',
+        label: 'Go to Projects',
         hint: '#projects',
         icon: FolderGit2,
-        action: () => {
-          scrollTo('projects')
-          onClose()
-        },
+        action: () => scrollTo('projects'),
       },
       {
         id: 'nav-skills',
         group: 'Navigate',
-        label: 'Go to Orbital Skills & Experience',
+        label: 'Go to Skills & Experience',
         hint: '#experience',
         icon: Command,
-        action: () => {
-          scrollTo('experience')
-          onClose()
-        },
+        action: () => scrollTo('experience'),
       },
       {
         id: 'nav-contact',
@@ -142,10 +130,7 @@ export default function CommandPalette({
         label: 'Go to Contact Form',
         hint: '#contact',
         icon: ArrowRight,
-        action: () => {
-          scrollTo('contact')
-          onClose()
-        },
+        action: () => scrollTo('contact'),
       },
       {
         id: 'ext-github',
@@ -198,30 +183,34 @@ export default function CommandPalette({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Developer Command Palette"
+          aria-label="Quick Command Palette"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/75 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] px-4 bg-black/65 backdrop-blur-md"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: -16 }}
+            initial={{ opacity: 0, scale: 0.94, y: -12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: -12 }}
+            exit={{ opacity: 0, scale: 0.96, y: -8 }}
             transition={{ type: 'spring', stiffness: 320, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
-            className="border-beam-card w-full max-w-xl rounded-2xl bg-t-surface border border-t-strong shadow-2xl overflow-hidden"
+            data-lenis-prevent="true"
+            className="border-beam-card w-full max-w-xl max-h-[82vh] flex flex-col rounded-2xl bg-t-surface border border-t-strong shadow-2xl overflow-hidden"
           >
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-t-subtle">
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-t-subtle shrink-0">
               <Search className="w-4 h-4 text-t-primary shrink-0" />
               <input
+                id="command-palette-search"
+                name="command-search"
                 autoFocus
                 type="text"
+                aria-label="Search sections, projects, or actions"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Type a command, theme, project, or section..."
+                placeholder="Search sections, projects, or actions..."
                 className="w-full bg-transparent text-sm text-t-primary placeholder:text-t-muted focus:outline-none"
               />
               <button
@@ -234,7 +223,7 @@ export default function CommandPalette({
               </button>
             </div>
 
-            <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+            <div className="flex-1 overflow-y-auto p-2 space-y-1">
               {items.length === 0 ? (
                 <div className="py-8 text-center text-xs font-mono text-t-muted">
                   No matching commands found.
@@ -264,7 +253,7 @@ export default function CommandPalette({
                           <div className="text-[11px] font-mono text-t-muted">{item.group}</div>
                         </div>
                       </div>
-                      <span className="text-[11px] font-mono text-t-muted shrink-0">
+                      <span className="text-[11px] font-mono text-t-muted shrink-0 hidden sm:inline">
                         {item.hint}
                       </span>
                     </button>
@@ -273,8 +262,8 @@ export default function CommandPalette({
               )}
             </div>
 
-            <div className="px-4 py-2.5 border-t border-t-subtle bg-t-chip flex items-center justify-between text-[11px] font-mono text-t-muted">
-              <span>Click an item to execute</span>
+            <div className="px-4 py-2.5 border-t border-t-subtle bg-t-chip flex items-center justify-between text-[11px] font-mono text-t-muted shrink-0">
+              <span>Click to navigate</span>
               <span>ESC to close • Ctrl+K</span>
             </div>
           </motion.div>

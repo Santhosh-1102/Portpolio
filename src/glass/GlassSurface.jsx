@@ -2,17 +2,14 @@ import { useMemo, useRef } from 'react'
 import { resolveGlassMaterial } from './materials'
 
 /**
- * Reusable Physical Optical Glass Component
- * Rock-solid GPU-composited multi-layer optical glass that never tears or drops
- * backdrop blur during smooth Lenis/GSAP transforms across Chromium, Safari, and Firefox.
+ * Reusable Glass Surface Component
+ * Clean GPU-composited multi-layer glass panel with light specular rim and hover glare.
  */
 export default function GlassSurface({
   as: Component = 'div',
   material = 'frosted',
   blur,
   saturate,
-  contrast,
-  dispersion,
   tint,
   interactive = true,
   sweep = false,
@@ -25,40 +22,26 @@ export default function GlassSurface({
 }) {
   const hostRef = useRef(null)
   const specularRef = useRef(null)
-  const rimRef = useRef(null)
 
   const mat = useMemo(
     () =>
       resolveGlassMaterial(material, {
         ...(blur !== undefined ? { blur } : {}),
         ...(saturate !== undefined ? { saturate } : {}),
-        ...(contrast !== undefined ? { contrast } : {}),
-        ...(dispersion !== undefined ? { dispersion } : {}),
       }),
-    [material, blur, saturate, contrast, dispersion],
+    [material, blur, saturate],
   )
 
   const handlePointerMove = (e) => {
-    if (interactive && hostRef.current) {
+    if (interactive && hostRef.current && specularRef.current) {
       const rect = hostRef.current.getBoundingClientRect()
       const xPct = (((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100).toFixed(1)
       const yPct = (((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100).toFixed(1)
 
-      if (specularRef.current) {
-        specularRef.current.style.background = `radial-gradient(520px circle at ${xPct}% ${yPct}%, rgba(255,255,255,${
-          0.18 * mat.specularIntensity
-        }) 0%, rgba(255,255,255,${0.05 * mat.specularIntensity}) 26%, transparent 64%)`
-        specularRef.current.style.opacity = '1'
-      }
-      if (rimRef.current) {
-        const angle = Math.round(
-          (Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2)) *
-            180) /
-            Math.PI +
-            90,
-        )
-        rimRef.current.style.setProperty('--fresnel-angle', `${angle}deg`)
-      }
+      specularRef.current.style.background = `radial-gradient(460px circle at ${xPct}% ${yPct}%, rgba(255,255,255,${
+        0.18 * mat.specularIntensity
+      }) 0%, rgba(255,255,255,${0.05 * mat.specularIntensity}) 26%, transparent 64%)`
+      specularRef.current.style.opacity = '1'
     }
     if (onPointerMove) onPointerMove(e)
   }
@@ -69,7 +52,7 @@ export default function GlassSurface({
     }
   }
 
-  const filterChain = `blur(${mat.blur}px) saturate(${mat.saturate}%) contrast(${mat.contrast}%)`
+  const filterChain = `blur(${mat.blur}px) saturate(${mat.saturate}%)`
 
   return (
     <Component
@@ -77,40 +60,20 @@ export default function GlassSurface({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       data-glass-material={mat.id}
-      className={`glass-surface relative overflow-hidden isolate ${
+      className={`glass-surface relative overflow-hidden ${
         borderBeam ? 'border-beam-card' : ''
       } ${className}`}
       style={{
-        '--gs-blur': `${mat.blur}px`,
         '--gs-tint-dark': tint || mat.tintDark,
         '--gs-tint-light': tint || mat.tintLight,
         '--gs-shadow-dark': mat.shadowDark,
         '--gs-shadow-light': mat.shadowLight,
-        '--gs-fresnel-opacity': mat.fresnelOpacity,
         backdropFilter: filterChain,
         WebkitBackdropFilter: filterChain,
         ...style,
       }}
       {...rest}
     >
-      {/* Layer 1: Fresnel Specular Catchlight Edge Ring (1px physical beveled edge reflection) */}
-      <span
-        ref={rimRef}
-        data-glass-layer="true"
-        aria-hidden="true"
-        className="glass-layer glass-fresnel-rim pointer-events-none absolute inset-0 rounded-[inherit]"
-      />
-
-      {/* Layer 2: Internal Reflection Lip + Chromatic Dispersion Rim */}
-      {mat.dispersion >= 1.5 && (
-        <span
-          data-glass-layer="true"
-          aria-hidden="true"
-          className="glass-layer glass-dispersion-rim pointer-events-none absolute inset-[1px] rounded-[inherit]"
-        />
-      )}
-
-      {/* Layer 3: Mouse-Responsive Directional Studio Specular Highlight */}
       {interactive && (
         <span
           ref={specularRef}
@@ -120,7 +83,6 @@ export default function GlassSurface({
         />
       )}
 
-      {/* Layer 4: Subtle Studio Light Sweep */}
       {sweep && (
         <span
           data-glass-layer="true"

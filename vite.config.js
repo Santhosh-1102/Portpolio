@@ -7,13 +7,4 @@ export default defineConfig({
   server: {
     allowedHosts: true,
   },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'gsap-vendor': ['gsap'],
-        },
-      },
-    },
-  },
 })
