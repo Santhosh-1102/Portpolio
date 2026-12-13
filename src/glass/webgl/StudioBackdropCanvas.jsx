@@ -48,8 +48,18 @@ export default function StudioBackdropCanvas({ theme = 'light' }) {
   }, [theme])
 
   useEffect(() => {
+    if (window.innerWidth < 640) {
+      setFallbackMode(true)
+      return undefined
+    }
     const canvas = canvasRef.current
-    if (!canvas) return
+    if (!canvas) return undefined
+
+    const handleContextLost = (e) => {
+      e.preventDefault()
+      setFallbackMode(true)
+    }
+    canvas.addEventListener('webglcontextlost', handleContextLost)
 
     const gl = canvas.getContext('webgl2', {
       alpha: false,
@@ -170,6 +180,7 @@ export default function StudioBackdropCanvas({ theme = 'light' }) {
     return () => {
       wakeRef.current = null
       if (rafId) cancelAnimationFrame(rafId)
+      canvas.removeEventListener('webglcontextlost', handleContextLost)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
@@ -186,8 +197,8 @@ export default function StudioBackdropCanvas({ theme = 'light' }) {
         style={{
           background:
             theme === 'light'
-              ? 'radial-gradient(circle at 25% 18%, #ffffff 0%, #dce2ee 45%, #8d99b2 100%)'
-              : 'radial-gradient(circle at 25% 18%, rgba(255,255,255,0.09) 0%, rgba(16,17,22,0.92) 45%, #050507 100%)',
+              ? 'radial-gradient(circle at 25% 18%, #ffffff 0%, #eceff5 48%, #d5dceb 100%)'
+              : 'radial-gradient(circle at 22% 18%, rgba(99,216,232,0.06) 0%, #11131A 42%, #08090D 100%)',
         }}
       />
     )

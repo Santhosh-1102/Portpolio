@@ -116,7 +116,7 @@ export default function Contact() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="text-xs text-t-muted">Email</div>
-                      <div className="text-sm font-medium text-t-primary break-all sm:truncate">
+                      <div className="text-xs sm:text-sm font-medium text-t-primary truncate">
                         {PROFILE.email}
                       </div>
                     </div>
@@ -279,6 +279,7 @@ export default function Contact() {
                           id="contact-name"
                           name="name"
                           type="text"
+                          autoComplete="name"
                           placeholder="Your Name"
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -293,6 +294,7 @@ export default function Contact() {
                           id="contact-email"
                           name="email"
                           type="email"
+                          autoComplete="email"
                           placeholder="you@company.com"
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}

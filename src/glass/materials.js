@@ -61,7 +61,7 @@ export const GLASS_MATERIALS = {
     tintDark:
       'linear-gradient(145deg, rgba(16,18,24,0.78) 0%, rgba(7,8,12,0.68) 55%, rgba(20,22,28,0.74) 100%)',
     tintLight:
-      'linear-gradient(145deg, rgba(202,210,224,0.62) 0%, rgba(176,185,202,0.48) 55%, rgba(216,222,234,0.58) 100%)',
+      'linear-gradient(145deg, rgba(255,255,255,0.78) 0%, rgba(241,245,249,0.62) 55%, rgba(255,255,255,0.72) 100%)',
     shadowDark:
       '0 22px 50px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 1px rgba(255, 255, 255, 0.05)',
     shadowLight:

@@ -10,7 +10,7 @@ export const PROFILE = {
   location: 'Bengaluru, Karnataka, India',
   phone: '+91 90190 86203',
   email: 'shanthashantha1102@gmail.com',
-  resumeUrl: '/Santhosh_N_Resume.pdf',
+  resumeUrl: `${import.meta.env.BASE_URL}Santhosh_N_Resume.pdf`,
   availability: 'Open to Java Backend & Software Engineer roles',
   tagline:
     'Software Engineer & Java Backend Developer building layered, JWT-secured Spring Boot services, microservices architectures, and RAG-powered AI backends.',
