@@ -4,6 +4,7 @@ export default function MagneticWrap({ children, strength = 0.28, className = ''
   const ref = useRef(null)
 
   const onMouseMove = (e) => {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
     const el = ref.current
     if (!el) return
     const rect = el.getBoundingClientRect()

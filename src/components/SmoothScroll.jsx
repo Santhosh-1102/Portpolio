@@ -3,7 +3,12 @@ import Lenis from 'lenis'
 
 export default function SmoothScroll({ children }) {
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches
+    const isCoarseTouch = window.matchMedia('(pointer: coarse)').matches && !isFinePointer
+
+    // Let touch devices use native hardware inertial scrolling without RAF contention
+    if (reduced || isCoarseTouch) {
       return undefined
     }
 

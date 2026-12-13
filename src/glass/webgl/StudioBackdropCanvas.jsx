@@ -48,7 +48,10 @@ export default function StudioBackdropCanvas({ theme = 'light' }) {
   }, [theme])
 
   useEffect(() => {
-    if (window.innerWidth < 640) {
+    const isCoarseTouch =
+      window.matchMedia('(pointer: coarse)').matches &&
+      !window.matchMedia('(pointer: fine)').matches
+    if (window.innerWidth < 768 || isCoarseTouch) {
       setFallbackMode(true)
       return undefined
     }

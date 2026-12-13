@@ -42,18 +42,18 @@ export default function ProjectModal({ project, onClose }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: 'spring', stiffness: 280, damping: 25 }}
-            className="w-full max-w-3xl max-h-[90vh] flex flex-col"
+            className="w-full max-w-3xl max-h-[90dvh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <GlassSurface
               material="frosted"
               borderBeam
               interactive={false}
-              className="relative w-full max-h-[90vh] flex flex-col rounded-3xl overflow-hidden"
+              className="relative w-full max-h-[90dvh] flex flex-col rounded-3xl overflow-hidden"
             >
               <div
                 data-lenis-prevent="true"
-                className="w-full max-h-[90vh] overflow-y-auto overflow-x-hidden"
+                className="w-full max-h-[90dvh] overflow-y-auto overflow-x-hidden overscroll-contain"
               >
                 <div className="relative p-6 sm:p-8 bg-gradient-to-br from-[#0F1219] via-[#151A26] to-[#1D2434] border-b border-white/15">
                   <button

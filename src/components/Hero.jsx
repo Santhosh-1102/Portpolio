@@ -133,7 +133,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative min-h-[88vh] sm:min-h-screen flex items-center pt-24 pb-16 sm:pt-28 sm:pb-24 px-4 sm:px-6 overflow-x-clip"
+      className="relative min-h-[580px] min-h-[88svh] lg:min-h-screen flex items-center pt-24 pb-16 sm:pt-28 sm:pb-24 px-4 sm:px-6 overflow-x-clip"
     >
       <div className="relative z-10 mx-auto max-w-6xl w-full grid lg:grid-cols-12 gap-8 items-end">
         <div className="lg:col-span-8 min-w-0 space-y-7 animate-fade-up">
@@ -167,8 +167,8 @@ export default function Hero() {
               &amp; Spring Boot Engineer.
             </h1>
 
-            <div className="flex items-center gap-3 text-base sm:text-xl font-medium text-t-secondary pt-1">
-              <span className="font-mono text-t-ice">&gt;_</span>
+            <div className="min-h-[3.25rem] sm:min-h-[2rem] flex items-center gap-3 text-base sm:text-xl font-medium text-t-secondary pt-1">
+              <span className="font-mono text-t-ice shrink-0">&gt;_</span>
               <ScrambleText
                 key={roleIndex}
                 text={PROFILE.roles[roleIndex]}
@@ -347,7 +347,7 @@ export default function Hero() {
               transition={{ type: 'spring', stiffness: 280, damping: 25 }}
               onClick={(e) => e.stopPropagation()}
               data-lenis-prevent="true"
-              className="border-beam-card w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-[#0B0D13] border border-white/15 shadow-2xl overflow-hidden"
+              className="border-beam-card w-full max-w-2xl max-h-[88dvh] flex flex-col rounded-3xl bg-[#0B0D13] border border-white/15 shadow-2xl overflow-hidden"
             >
               <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-white/10 bg-white/[0.03] shrink-0">
                 <div className="hidden sm:flex items-center gap-2 shrink-0">

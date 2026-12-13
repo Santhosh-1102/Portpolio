@@ -215,7 +215,7 @@ export default function CommandPalette({
             transition={{ type: 'spring', stiffness: 320, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
             data-lenis-prevent="true"
-            className="border-beam-card w-full max-w-xl max-h-[82vh] flex flex-col rounded-2xl bg-t-surface border border-t-strong shadow-2xl overflow-hidden"
+            className="border-beam-card w-full max-w-xl max-h-[82dvh] flex flex-col rounded-2xl bg-t-surface border border-t-strong shadow-2xl overflow-hidden"
           >
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-t-subtle shrink-0">
               <Search className="w-4 h-4 text-t-primary shrink-0" />

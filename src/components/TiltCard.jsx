@@ -11,7 +11,12 @@ export default function TiltCard({
   const cardRef = useRef(null)
   const glareRef = useRef(null)
 
+  const isFineHover = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
   const handleMouseMove = (e) => {
+    if (!isFineHover()) return
     const el = cardRef.current
     if (!el) return
     const rect = el.getBoundingClientRect()

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Menu, X, ArrowUpRight, Command, FileDown, Github, Moon, Sun } from 'lucide-react'
 import { PROFILE } from '../data/portfolioData'
@@ -22,20 +22,36 @@ export default function Navbar({
 }) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [scrollProgress, setScrollProgress] = useState(0)
+  const progressBarRef = useRef(null)
 
   useEffect(() => {
+    let ticking = false
+    const syncScroll = () => {
+      ticking = false
+      const y = window.scrollY
+      const nextScrolled = y > 24
+      setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled))
+
+      if (progressBarRef.current) {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight
+        const progress = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0
+        progressBarRef.current.style.transform = `scaleX(${progress})`
+      }
+    }
+
     const onScroll = () => {
-      setScrolled(window.scrollY > 24)
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight
-      setScrollProgress(docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0)
+      if (!ticking) {
+        ticking = true
+        requestAnimationFrame(syncScroll)
+      }
     }
     const onResize = () => {
       if (window.innerWidth >= 1024) setMobileOpen(false)
+      onScroll()
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize, { passive: true })
-    onScroll()
+    syncScroll()
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
@@ -55,20 +71,21 @@ export default function Navbar({
   }
 
   return (
-    <header className="fixed top-0 inset-x-0 z-40 pointer-events-none">
+    <header className="fixed top-0 inset-x-0 z-40 pointer-events-none transform-gpu">
       <div className="h-[2px] w-full bg-t-chip overflow-hidden">
         <div
-          className="h-full origin-left bg-t-primary/70 transition-transform duration-100 ease-out"
-          style={{ transform: `scaleX(${scrollProgress})` }}
+          ref={progressBarRef}
+          className="h-full origin-left bg-t-primary/70 will-change-transform"
+          style={{ transform: 'scaleX(0)' }}
         />
       </div>
 
       <div className="px-4 sm:px-6 pt-3">
         <GlassSurface
-          material={scrolled ? 'liquid' : 'crystal'}
+          material="crystal"
           interactive={scrolled}
-          className={`mx-auto max-w-6xl pointer-events-auto transition-all duration-300 rounded-2xl ${
-            scrolled ? 'px-4 sm:px-6 py-3' : 'px-3 sm:px-5 py-2.5'
+          className={`mx-auto max-w-6xl pointer-events-auto transition-colors duration-200 rounded-2xl px-4 sm:px-6 py-2.5 lg:py-3 ${
+            scrolled ? 'border-t-strong shadow-xl' : ''
           }`}
         >
           <div className="flex items-center justify-between gap-3">
@@ -202,7 +219,7 @@ export default function Navbar({
           </div>
 
           {mobileOpen && (
-            <div className="lg:hidden mt-3 pt-3 border-t border-t-subtle flex flex-col gap-1.5 bg-t-surface rounded-2xl p-3 shadow-lg max-h-[75vh] overflow-y-auto">
+            <div className="lg:hidden mt-3 pt-3 border-t border-t-subtle flex flex-col gap-1.5 bg-t-surface rounded-2xl p-3 shadow-lg max-h-[75svh] overflow-y-auto overscroll-contain">
               {NAV_ITEMS.map((item) => {
                 const isActive = activeSection === item.id
                 return (

@@ -7,10 +7,15 @@ export default function ScrambleText({ text, className = '', triggerOnHover = tr
   const intervalRef = useRef(null)
 
   const runScramble = () => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const isMobileOrTouch =
+      window.innerWidth < 768 || window.matchMedia('(hover: none)').matches
+
+    if (reduced || isMobileOrTouch) {
       setDisplay(text)
       return
     }
+
     let iteration = 0
     clearInterval(intervalRef.current)
     intervalRef.current = setInterval(() => {

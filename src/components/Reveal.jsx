@@ -1,31 +1,48 @@
 import { useEffect, useRef, useState } from 'react'
 
 /**
- * Bidirectional scroll-reveal wrapper using IntersectionObserver + GPU CSS transforms.
- * Animates smoothly both when scrolling down and when scrolling back up.
+ * Scroll-reveal wrapper that observes a stationary outer container (`ref`)
+ * while animating the inner layer, avoiding IntersectionObserver feedback jitter.
+ * On touch/narrow screens, reveals settle cleanly once without edge bouncing.
  */
 export function Reveal({ children, className = '', direction = 'up' }) {
-  const ref = useRef(null)
+  const triggerRef = useRef(null)
   const [visible, setVisible] = useState(true)
 
   useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const el = triggerRef.current
+    if (!el) return undefined
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) {
       setVisible(true)
-      return
+      return undefined
     }
 
+    const isMobileOrTouch =
+      window.innerWidth < 768 || window.matchMedia('(hover: none)').matches
+
     const rect = el.getBoundingClientRect()
-    const inViewOnMount = rect.top < window.innerHeight * 0.96 && rect.bottom > window.innerHeight * 0.04
+    const inViewOnMount = rect.top < window.innerHeight * 0.96 && rect.bottom > 0
     setVisible(inViewOnMount)
+
+    if (inViewOnMount && isMobileOrTouch) {
+      return undefined
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
+        if (isMobileOrTouch) {
+          if (entry.isIntersecting) {
+            setVisible(true)
+            observer.disconnect()
+          }
+          return
+        }
         setVisible(entry.isIntersecting)
       },
       {
-        rootMargin: '-2% 0px -4% 0px',
+        rootMargin: isMobileOrTouch ? '0px 0px -6% 0px' : '-2% 0px -4% 0px',
         threshold: 0.02,
       },
     )
@@ -35,12 +52,13 @@ export function Reveal({ children, className = '', direction = 'up' }) {
   }, [])
 
   return (
-    <div
-      ref={ref}
-      data-reveal={direction}
-      className={`reveal-block ${visible ? 'reveal-visible' : ''} ${className}`}
-    >
-      {children}
+    <div ref={triggerRef} className={className}>
+      <div
+        data-reveal={direction}
+        className={`reveal-block ${visible ? 'reveal-visible' : ''} h-full`}
+      >
+        {children}
+      </div>
     </div>
   )
 }
@@ -51,9 +69,9 @@ export function CountUp({ value }) {
 
   useEffect(() => {
     const el = ref.current
-    if (!el) return
+    if (!el) return undefined
     const match = String(value).match(/^(\d+)(.*)$/)
-    if (!match) return
+    if (!match) return undefined
 
     const target = parseInt(match[1], 10)
     const suffix = match[2] || ''
@@ -61,6 +79,7 @@ export function CountUp({ value }) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
+        observer.disconnect()
         const duration = 850
         const start = performance.now()
         const tick = (now) => {

@@ -50,6 +50,12 @@ html[data-theme="dark"] {
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
+
   html {
     font-family: var(--font-sans);
     background-color: var(--bg-page);
@@ -176,14 +182,20 @@ html[data-theme="dark"] .text-glass-gradient {
 /* Bidirectional GPU Scroll Reveals (safe for narrow mobile screens) */
 .reveal-block {
   opacity: 0.01;
-  transform: translate3d(0, 20px, 0);
+  transform: translate3d(0, 10px, 0);
   transition:
-    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.45s ease;
-  will-change: transform, opacity;
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.38s ease;
 }
 
 @media (min-width: 768px) {
+  .reveal-block {
+    transform: translate3d(0, 20px, 0);
+    transition:
+      transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.45s ease;
+    will-change: transform, opacity;
+  }
   .reveal-block[data-reveal="left"] {
     transform: translate3d(-32px, 10px, 0);
   }
@@ -192,6 +204,21 @@ html[data-theme="dark"] .text-glass-gradient {
   }
   .reveal-block[data-reveal="zoom"] {
     transform: translate3d(0, 18px, 0) scale(0.975);
+  }
+}
+
+/* Lighter mobile compositing so touch scrolling stays jitter-free */
+@media (max-width: 767px) {
+  .glass-surface,
+  .glass-panel {
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+  }
+  .animate-marquee-left {
+    animation-duration: 42s;
+  }
+  .animate-marquee-right {
+    animation-duration: 44s;
   }
 }
 

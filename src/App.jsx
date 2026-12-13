@@ -75,7 +75,7 @@ export default function App() {
 
   return (
     <SmoothScroll>
-      <div className="relative min-h-screen bg-t-page text-t-primary overflow-x-clip transition-colors duration-300">
+      <div className="relative min-h-[100svh] bg-t-page text-t-primary overflow-x-clip transition-colors duration-300">
         <StudioBackdropCanvas theme={theme} />
         <StudioCursor />
         <WaypointRail activeSection={activeSection} />

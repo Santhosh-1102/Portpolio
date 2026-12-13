@@ -20,7 +20,7 @@ export default function TechMarquee() {
   return (
     <section
       aria-label="Core Technologies"
-      className="relative py-12 overflow-hidden border-y border-t-subtle bg-t-chip/40"
+      className="relative py-12 overflow-x-clip border-y border-t-subtle bg-t-chip/40 [contain:layout_paint]"
     >
       <div className="space-y-4">
         <div className="flex w-max items-center gap-6 whitespace-nowrap animate-marquee-left hover:[animation-play-state:paused]">
