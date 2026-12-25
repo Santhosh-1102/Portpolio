@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import emailjs from '@emailjs/browser'
 import {
   Check,
   CheckCircle2,
@@ -18,13 +19,22 @@ import { Reveal } from './Reveal'
 const TOPICS = ['Java Backend Role', 'Full-Stack Role', 'Project Collaboration', 'Say Hello']
 
 export default function Contact() {
+  const formRef = useRef(null)
+  const isSubmittingRef = useRef(false)
+
   const [selectedTopic, setSelectedTopic] = useState(TOPICS[0])
   const [formData, setFormData] = useState({ name: '', email: '', message: '' })
+  const [sentDetails, setSentDetails] = useState({ name: '', email: '', topic: '' })
   const [status, setStatus] = useState('idle') // 'idle' | 'sending' | 'draft' | 'sent'
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
 
-  const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT
+  const emailjsServiceId = import.meta.env.VITE_EMAILJS_SERVICE_ID?.trim()
+  const emailjsTemplateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID?.trim()
+  const emailjsPublicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY?.trim()
+  const hasEmailJsConfig = Boolean(emailjsServiceId && emailjsTemplateId && emailjsPublicKey)
+  const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT?.trim()
+  const hasDirectDelivery = hasEmailJsConfig || Boolean(endpoint)
 
   const buildMailtoHref = () => {
     const subject = `[${selectedTopic}] Inquiry from ${formData.name.trim() || 'Portfolio Visitor'}`
@@ -44,45 +54,87 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+    if (isSubmittingRef.current || status === 'sending') {
+      return
+    }
+
+    const trimmedName = formData.name.trim()
+    const trimmedEmail = formData.email.trim()
+    const trimmedMessage = formData.message.trim()
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
       setError('Please fill out your name, email, and message.')
       return
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setError('Please enter a valid email address.')
       return
     }
     setError('')
 
-    if (endpoint) {
+    if (hasEmailJsConfig && formRef.current) {
+      isSubmittingRef.current = true
+      setStatus('sending')
       try {
-        setStatus('sending')
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            name: formData.name.trim(),
-            email: formData.email.trim(),
-            topic: selectedTopic,
-            message: formData.message.trim(),
-          }),
-        })
-        if (!res.ok) throw new Error('Request failed')
+        await emailjs.sendForm(
+          emailjsServiceId,
+          emailjsTemplateId,
+          formRef.current,
+          { publicKey: emailjsPublicKey }
+        )
+        setSentDetails({ name: trimmedName, email: trimmedEmail, topic: selectedTopic })
+        setFormData({ name: '', email: '', message: '' })
+        formRef.current?.reset()
         setStatus('sent')
-      } catch {
+      } catch (err) {
         setStatus('idle')
-        setError('Could not reach the message service. Please email directly below.')
+        const reason = err?.text || err?.message
+        setError(
+          reason
+            ? `Failed to send message (${reason}). Please try again or email directly.`
+            : 'Failed to send message. Please try again or email directly.'
+        )
+      } finally {
+        isSubmittingRef.current = false
       }
       return
     }
 
-    // No backend endpoint configured: open a prefilled draft cleanly instead of claiming sent
+    if (endpoint) {
+      isSubmittingRef.current = true
+      setStatus('sending')
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            name: trimmedName,
+            email: trimmedEmail,
+            subject: selectedTopic,
+            message: trimmedMessage,
+          }),
+        })
+        if (!res.ok) throw new Error('Request failed')
+        setSentDetails({ name: trimmedName, email: trimmedEmail, topic: selectedTopic })
+        setFormData({ name: '', email: '', message: '' })
+        setStatus('sent')
+      } catch {
+        setStatus('idle')
+        setError('Could not reach the message service. Please email directly below.')
+      } finally {
+        isSubmittingRef.current = false
+      }
+      return
+    }
+
+    // No EmailJS keys or backend endpoint configured: open a prefilled draft cleanly
     window.location.href = buildMailtoHref()
     setStatus('draft')
   }
 
   const resetForm = () => {
     setFormData({ name: '', email: '', message: '' })
+    setSentDetails({ name: '', email: '', topic: '' })
     setStatus('idle')
     setError('')
   }
@@ -194,11 +246,11 @@ export default function Contact() {
                       <CheckCircle2 className="w-7 h-7" />
                     </div>
                     <h3 className="font-display text-2xl font-bold text-t-primary">
-                      Message sent, {formData.name}!
+                      Message sent, {sentDetails.name}!
                     </h3>
                     <p className="text-sm text-t-secondary max-w-md mx-auto">
-                      Thanks for writing in about <span className="text-t-primary font-semibold">{selectedTopic}</span>.
-                      I will get back to you at {formData.email}.
+                      Thanks for writing in about <span className="text-t-primary font-semibold">{sentDetails.topic}</span>.
+                      I will get back to you at {sentDetails.email}.
                     </p>
                     <button
                       type="button"
@@ -247,7 +299,8 @@ export default function Contact() {
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                  <form ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate>
+                    <input type="hidden" name="subject" value={selectedTopic} />
                     <div>
                       <span className="block text-xs font-mono uppercase tracking-wider text-t-muted mb-2.5">
                         What&apos;s this regarding?
@@ -319,9 +372,15 @@ export default function Contact() {
                     </div>
 
                     {error && (
-                      <p role="alert" className="text-xs font-medium text-rose-400">
-                        {error}
-                      </p>
+                      <div role="alert" className="text-xs font-medium text-rose-400 space-y-1">
+                        <p>{error}</p>
+                        <a
+                          href={buildMailtoHref()}
+                          className="inline-block underline text-t-secondary hover:text-t-primary"
+                        >
+                          Open email draft instead
+                        </a>
+                      </div>
                     )}
 
                     <button
@@ -333,7 +392,7 @@ export default function Contact() {
                       <span>
                         {status === 'sending'
                           ? 'Sending...'
-                          : endpoint
+                          : hasDirectDelivery
                             ? 'Send Message'
                             : 'Prepare Email Draft'}
                       </span>
