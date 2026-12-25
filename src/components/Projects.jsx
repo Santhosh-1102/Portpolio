@@ -74,7 +74,11 @@ export default function Projects() {
         </div>
 
         {/* Crisp Scannable Featured Cards Grid (1 card per project) */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div
+          className={`grid gap-6 ${
+            featuredList.length === 4 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'
+          }`}
+        >
           {featuredList.map((project) => (
             <Reveal key={`${selectedCategory}-${project.id}`} direction="up" className="min-w-0">
               <TiltCard maxTilt={4} glowColor="rgba(99, 216, 232, 0.12)" className="rounded-2xl h-full">

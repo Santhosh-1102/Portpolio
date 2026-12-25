@@ -19,10 +19,10 @@ export const PROFILE = {
     'From designing a 15-table PostgreSQL schema with pgvector hybrid search and Google Gemini AI diagnostics in IntelliDesk, to deploying containerized Spring Boot applications on Render with JUnit 5, Mockito, and Selenium test coverage, I focus on clean architecture and reliable production delivery.',
   ],
   stats: [
-    { label: 'Public GitHub Repos', value: '6', accent: 'from-white to-zinc-400' },
-    { label: 'Core Backend Projects', value: '3', accent: 'from-zinc-100 to-zinc-400' },
+    { label: 'Public GitHub Repos', value: '7', accent: 'from-white to-zinc-400' },
+    { label: 'Core Backend & Data', value: '4', accent: 'from-zinc-100 to-zinc-400' },
     { label: 'Pre-Release Bugs Caught', value: '20+', accent: 'from-white to-zinc-400' },
-    { label: 'Automated Test Cases', value: '40+', accent: 'from-zinc-100 to-zinc-400' },
+    { label: 'Automated Test Cases', value: '60+', accent: 'from-zinc-100 to-zinc-400' },
   ],
   pillars: [
     {
@@ -160,11 +160,41 @@ export const ARCHITECTURE_SYSTEMS = [
       },
     ],
   },
+  {
+    id: 'manufacturing-arch',
+    title: 'Manufacturing Intelligence & Data Quality Platform',
+    period: 'Dec 2026',
+    summary:
+      'Production-style Python and PostgreSQL analytics pipeline processing 127K+ multi-table manufacturing records through a 10-rule data quality gate, NumPy anomaly detection, RCA, and 7-page Streamlit BI.',
+    layers: [
+      {
+        stage: '01 · Ingestion & QA',
+        tech: 'Python 3 • Pandas • 10-Rule Audit',
+        detail: 'Profiles 127,772 raw records, catches 4,306 corrupted rows, and improves Data Quality Score from 96.63% to 100%.',
+      },
+      {
+        stage: '02 · SQL Warehouse',
+        tech: 'PostgreSQL 18 • SQL • 22 Queries',
+        detail: 'Normalized 5-table schema with FKs, CHECK constraints, indexes, CTEs, and window-function analytics.',
+      },
+      {
+        stage: '03 · Stats & RCA',
+        tech: 'NumPy • Z-Score / IQR • RCA',
+        detail: 'Flags 2,604 batch and 1,196 sensor anomalies while separating correlation from confirmed causal hypotheses.',
+      },
+      {
+        stage: '04 · BI & Reporting',
+        tech: 'Streamlit • Plotly • OpenPyXL / PDF',
+        detail: '7-page dark/light dashboard plus automated Excel (.xlsx), ReportLab PDF, and CSV operational reports.',
+      },
+    ],
+  },
 ]
 
 export const PROJECT_CATEGORIES = [
   'All',
   'Spring Boot & AI',
+  'Data & Analytics',
   'Microservices',
   'Full-Stack Web',
   'REST APIs',
@@ -208,6 +238,41 @@ export const PROJECTS = [
     ],
     liveUrl: null,
     repoUrl: 'https://github.com/Santhosh-1102/IntelliDesk',
+  },
+  {
+    id: 'manufacturing-analytics',
+    title: 'Enterprise Manufacturing Intelligence Platform',
+    subtitle: 'Python, Pandas, NumPy, PostgreSQL, Streamlit BI & Automated Reporting',
+    category: 'Data & Analytics',
+    featured: true,
+    year: 'Dec 2026',
+    metric: '127K+ Rows • 22 Tests',
+    gradient: 'from-zinc-900 via-slate-800 to-zinc-700',
+    stack: [
+      'Python 3',
+      'Pandas',
+      'NumPy',
+      'PostgreSQL 18',
+      'SQLAlchemy',
+      'Streamlit',
+      'Plotly',
+      'OpenPyXL',
+      'ReportLab',
+      'Pytest',
+    ],
+    summary:
+      'Production-style manufacturing analytics and data quality platform processing 52,000+ production runs across 6 global plants with automated KPI modeling, Z-score/IQR anomaly detection, RCA, and Excel/PDF reporting.',
+    challenge:
+      'Multi-factory manufacturing feeds contained missing values, duplicates, malformed dates, impossible yields, and orphan keys that distorted operational KPIs and masked line-level defect surges.',
+    solution:
+      'Built a 10-rule Data Quality Monitor and Pandas cleaning pipeline, loaded a normalized 5-table PostgreSQL schema with 22 analytical SQL queries, implemented NumPy anomaly detectors and evidence-based RCA, and delivered a 7-page Streamlit dashboard plus automated Excel/PDF reports.',
+    impact: [
+      'Improved raw Data Quality Score from 96.63% to 100.00% across 127,772 multi-table records and 27.4M produced units (96.72% First Pass Yield)',
+      'Flagged 2,604 batch anomalies and 1,196 sensor spikes via NumPy Z-score/IQR thresholds while surfacing H2 defect surges on FAC-03 LINE-A',
+      'Automated 6 Excel/PDF/CSV report suites and verified cleaning, KPI math, SQL queries, and anomaly logic with 22 Pytest cases (80% coverage)',
+    ],
+    liveUrl: null,
+    repoUrl: 'https://github.com/Santhosh-1102/enterprise-manufacturing-analytics',
   },
   {
     id: 'libraryhub',
@@ -400,8 +465,20 @@ export const SKILL_GROUPS = [
       {
         name: 'PostgreSQL 16 & SQL',
         badge: 'Database',
-        details: '15-Table Relational Schema Design, Indexing, Full-Text Search (ts_rank)',
-        usedIn: ['IntelliDesk', 'LibraryHub', 'Delivery'],
+        details: 'Relational Schema Design, CTEs, Window Functions, Full-Text Search (ts_rank)',
+        usedIn: ['IntelliDesk', 'LibraryHub', 'MfgAnalytics'],
+      },
+      {
+        name: 'Python, Pandas & NumPy',
+        badge: 'Data Eng',
+        details: 'ETL Cleaning, 10-Rule Data Quality Audits, Z-Score / IQR Anomaly Detection & RCA',
+        usedIn: ['MfgAnalytics'],
+      },
+      {
+        name: 'Streamlit, Plotly & Reporting',
+        badge: 'BI & Reports',
+        details: '7-Page Interactive Dashboards, OpenPyXL Excel Charts & ReportLab PDF Automation',
+        usedIn: ['MfgAnalytics'],
       },
       {
         name: 'pgvector & Redis 7',

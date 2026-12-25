@@ -220,6 +220,28 @@ export default function ProjectVisual({ projectId, compact = false }) {
           </g>
         )}
 
+        {projectId === 'manufacturing-analytics' && (
+          <g>
+            <text x="32" y="34" fill="#94A3B8" fontSize="11" fontFamily="JetBrains Mono, monospace">
+              MFG INTELLIGENCE // PYTHON + POSTGRESQL + STREAMLIT BI
+            </text>
+            <DiagramBox x={32} y={70} w={164} h={66} title="Raw Plant Feeds" sub="127K+ Rows • 5 CSVs" />
+            <ArrowLine x1={196} y1={103} x2={236} y2={103} label="10 Rules" />
+            <DiagramBox x={242} y={64} w={172} h={78} title="Pandas QA & Clean" sub="96.6% → 100% Score" accent />
+            <ArrowLine x1={414} y1={103} x2={456} y2={103} label="SQL" />
+            <DiagramBox x={462} y={70} w={146} h={66} title="PostgreSQL 18" sub="5 Tables • 22 Queries" />
+
+            <ArrowLine x1={328} y1={142} x2={328} y2={184} />
+            <DiagramBox x={175} y={190} w={290} h={68} title="KPI, NumPy Z-Score & RCA Engine" sub="2,604 Batch + 1,196 Sensor Anomalies" />
+
+            <ArrowLine x1={270} y1={258} x2={165} y2={300} />
+            <ArrowLine x1={386} y1={258} x2={475} y2={300} />
+
+            <DiagramBox x={44} y={306} w={252} h={66} title="7-Page Streamlit + Plotly" sub="Dark/Light BI • Live Filters" accent />
+            <DiagramBox x={344} y={306} w={252} h={66} title="OpenPyXL + ReportLab" sub="6 Automated Excel & PDF Reports" />
+          </g>
+        )}
+
         {projectId === 'employee-management' && (
           <g>
             <text x="32" y="34" fill="#94A3B8" fontSize="11" fontFamily="JetBrains Mono, monospace">

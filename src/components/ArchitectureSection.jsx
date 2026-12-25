@@ -11,11 +11,13 @@ const DIAGRAM_IDS = {
   'intellidesk-arch': 'intellidesk',
   'delivery-arch': 'delivery-microservices',
   'library-arch': 'libraryhub',
+  'manufacturing-arch': 'manufacturing-analytics',
 }
 const TAB_LABELS = {
   'intellidesk-arch': 'IntelliDesk AI',
   'delivery-arch': 'Delivery Backend',
   'library-arch': 'LibraryHub',
+  'manufacturing-arch': 'Manufacturing BI',
 }
 
 export default function ArchitectureSection() {
